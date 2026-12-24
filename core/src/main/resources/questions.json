@@ -1,0 +1,975 @@
+[
+ {
+  "id": "house",
+  "hi": "घर",
+  "en": "The house",
+  "q": [
+   [
+    "बारिश में घर की महक कैसी होती थी?",
+    "What did the house smell like in the rain?",
+    "जब छत टपकती थी, तब क्या होता था?",
+    "What happened when the roof leaked?"
+   ],
+   [
+    "रात को कौन कहाँ सोता था?",
+    "Who slept where at night?",
+    "सबसे अच्छी जगह किसकी थी?",
+    "Whose was the best place?"
+   ],
+   [
+    "कौन-सा दरवाज़ा सबसे ज़्यादा चरमराता था?",
+    "Which door creaked the most?",
+    "उससे रात में कौन पकड़ा गया?",
+    "Who got caught because of it at night?"
+   ],
+   [
+    "आँगन में क्या-क्या था?",
+    "What was in the courtyard?",
+    "उसमें आपकी अपनी जगह कौन-सी थी?",
+    "Which spot in it was yours?"
+   ],
+   [
+    "घर में सबसे ठंडी जगह कहाँ थी?",
+    "Where was the coolest spot in the house?",
+    "गर्मी की दोपहर वहाँ कौन लेटता था?",
+    "Who lay there on summer afternoons?"
+   ],
+   [
+    "रोशनी किस चीज़ से होती थी, और कौन जलाता था?",
+    "What gave light, and who lit it?",
+    "उस रोशनी में क्या-क्या होता था?",
+    "What was done by that light?"
+   ],
+   [
+    "पानी कहाँ से आता था?",
+    "Where did the water come from?",
+    "रास्ते में किससे मुलाक़ात होती थी?",
+    "Whom did one meet on the way?"
+   ],
+   [
+    "दीवारें किससे लीपी या रंगी जाती थीं?",
+    "What were the walls plastered or painted with?",
+    "उसकी महक कैसी थी?",
+    "How did it smell?"
+   ],
+   [
+    "घर में कौन-सा जानवर था, और उसका नाम क्या था?",
+    "Which animal lived with you, and what was it called?",
+    "उसकी कोई शरारत याद है?",
+    "Do you remember some mischief of its?"
+   ],
+   [
+    "सुबह सबसे पहले कौन-सी आवाज़ सुनाई देती थी?",
+    "What was the first sound you heard in the morning?",
+    "उसे सुनकर आप क्या {करते थे|करती थीं}?",
+    "What did you do when you heard it?"
+   ],
+   [
+    "कोई ऐसी पेटी या ताख था जिसे बच्चे नहीं छू सकते थे?",
+    "Was there a box or a shelf the children must not touch?",
+    "उसमें निकला क्या?",
+    "What turned out to be in it?"
+   ],
+   [
+    "जाड़े में लोग कहाँ बैठकर बातें करते थे?",
+    "Where did people sit and talk in winter?",
+    "वहाँ सबसे ज़्यादा कौन बोलता था?",
+    "Who talked the most there?"
+   ],
+   [
+    "घर के पास कौन-सा पेड़ था?",
+    "What tree stood near the house?",
+    "वह पेड़ अब भी है?",
+    "Is that tree still there?"
+   ],
+   [
+    "पड़ोस में कौन रहता था जो घर जैसा था?",
+    "Which neighbour was like family?",
+    "उनके यहाँ से क्या आता था?",
+    "What used to come over from their house?"
+   ],
+   [
+    "आँख बंद करके उस घर में चलिए। सबसे पहले क्या दिखता है?",
+    "Close your eyes and walk into that house. What do you see first?",
+    "और बाईं तरफ़?",
+    "And to the left?"
+   ]
+  ]
+ },
+ {
+  "id": "kitchen",
+  "hi": "रसोई",
+  "en": "The kitchen",
+  "q": [
+   [
+    "चूल्हे पर सबसे पहले क्या चढ़ता था?",
+    "What went on the fire first?",
+    "उसे कौन चढ़ाता था?",
+    "Who put it there?"
+   ],
+   [
+    "कौन-सी चीज़ की महक से पता चलता था कि आज कुछ ख़ास है?",
+    "Which smell told you that today was special?",
+    "उस दिन क्या हुआ होता था?",
+    "What had happened on such a day?"
+   ],
+   [
+    "किससे छिपाकर क्या खाया?",
+    "What did you eat in secret, and who from?",
+    "पकड़े गए तो क्या हुआ?",
+    "And if you were caught?"
+   ],
+   [
+    "ऐसा क्या बनता था जो अब कोई नहीं बनाता?",
+    "What was cooked that nobody cooks now?",
+    "उसे बनाते कैसे थे?",
+    "How was it made?"
+   ],
+   [
+    "खाना कौन पहले खाता था, और कौन आख़िर में?",
+    "Who ate first, and who ate last?",
+    "आख़िर वाले के लिए क्या बचता था?",
+    "What was left for the last one?"
+   ],
+   [
+    "सिलबट्टे पर क्या पिसता था?",
+    "What was ground on the stone?",
+    "उसकी आवाज़ कैसी थी?",
+    "What did it sound like?"
+   ],
+   [
+    "आम के दिनों में क्या होता था?",
+    "What happened in mango season?",
+    "अचार में क्या-क्या पड़ता था?",
+    "What went into the pickle?"
+   ],
+   [
+    "बीमार पड़ने पर क्या खिलाया जाता था?",
+    "What were you fed when you were ill?",
+    "वह अच्छा लगता था?",
+    "Did you like it?"
+   ],
+   [
+    "पहली रोटी या पहला कौर किसके लिए निकलता था?",
+    "Who was the first roti, or the first mouthful, set aside for?",
+    "यह आपको किसने सिखाया?",
+    "Who taught you that?"
+   ],
+   [
+    "आपने सबसे पहले क्या पकाना सीखा?",
+    "What was the first thing you learned to cook?",
+    "पहली बार वह कैसा बना?",
+    "How did it turn out the first time?"
+   ],
+   [
+    "माँ के हाथ का कौन-सा स्वाद आज भी याद है?",
+    "Which taste from your mother's hands do you still remember?",
+    "क्या वह कहीं और मिला?",
+    "Did you ever find it anywhere else?"
+   ],
+   [
+    "बाज़ार से क्या कभी-कभी ही आता था?",
+    "What came from the market only now and then?",
+    "उसे कैसे बाँटा जाता था?",
+    "How was it shared out?"
+   ],
+   [
+    "कौन-सा बर्तन सबसे पुराना था?",
+    "Which pot was the oldest?",
+    "वह किसके घर से आया था?",
+    "Whose house had it come from?"
+   ],
+   [
+    "मेहमान के आने पर जल्दी से क्या बनता था?",
+    "What was made in a hurry when a guest arrived?",
+    "कौन-सा मेहमान बार-बार आता था?",
+    "Which guest kept coming?"
+   ],
+   [
+    "कोई एक चीज़ बनाना हमें सिखाइए। पहले क्या करें?",
+    "Teach us to make one thing. What do we do first?",
+    "और कब पता चलता है कि बन गया?",
+    "And how do we know it is done?"
+   ]
+  ]
+ },
+ {
+  "id": "small",
+  "hi": "बचपन",
+  "en": "Being small",
+  "q": [
+   [
+    "किस पेड़ पर {चढ़ते थे|चढ़ती थीं}?",
+    "Which tree did you climb?",
+    "ऊपर से क्या दिखता था?",
+    "What could you see from up there?"
+   ],
+   [
+    "घर में आपको किस नाम से बुलाते थे?",
+    "What were you called at home?",
+    "वह नाम किसने रखा?",
+    "Who gave you that name?"
+   ],
+   [
+    "कौन-सा खेल था जो अब कोई नहीं खेलता?",
+    "What did you play that nobody plays now?",
+    "उसके नियम क्या थे?",
+    "What were its rules?"
+   ],
+   [
+    "किस बात पर सबसे ज़्यादा डाँट पड़ी?",
+    "What were you scolded for the most?",
+    "तब बचाने कौन आता था?",
+    "Who came to your rescue?"
+   ],
+   [
+    "सबसे पक्की सहेली या दोस्त कौन था, और आप साथ क्या करते थे?",
+    "Who was your closest friend, and what did you do together?",
+    "उनसे आख़िरी बार कब मिले?",
+    "When did you last meet?"
+   ],
+   [
+    "किस चीज़ से डर लगता था?",
+    "What were you afraid of?",
+    "वह डर कब गया?",
+    "When did that fear go?"
+   ],
+   [
+    "अपना पहला खिलौना या ख़ज़ाना याद है?",
+    "Do you remember your first toy, or your first treasure?",
+    "वह कहाँ गया?",
+    "Where did it go?"
+   ],
+   [
+    "सोते समय कहानी कौन सुनाता था?",
+    "Who told stories at bedtime?",
+    "उसमें से एक सुनाइए।",
+    "Tell us one of them."
+   ],
+   [
+    "पढ़ना-लिखना या कोई हुनर आपको किसने सिखाया?",
+    "Who taught you your letters, or a skill?",
+    "वे सिखाते कैसे थे?",
+    "How did they teach?"
+   ],
+   [
+    "सबसे बड़ी शरारत कौन-सी थी?",
+    "What was your greatest piece of mischief?",
+    "घर में किसी को पता चला?",
+    "Did anyone at home find out?"
+   ],
+   [
+    "नदी, तालाब या खेत की कोई बात याद है?",
+    "What do you remember of the river, the pond or the fields?",
+    "वहाँ किसके साथ {जाते थे|जाती थीं}?",
+    "Whom did you go there with?"
+   ],
+   [
+    "भाई-बहनों में किससे सबसे ज़्यादा लड़ाई होती थी?",
+    "Which brother or sister did you fight with most?",
+    "सुलह कैसे होती थी?",
+    "How did you make it up?"
+   ],
+   [
+    "बड़े होकर क्या बनने का मन था?",
+    "What did you want to be when you grew up?",
+    "यह बात किसी को बताई थी?",
+    "Did you tell anyone?"
+   ],
+   [
+    "मेले में सबसे पहले कहाँ {भागते थे|भागती थीं}?",
+    "Where did you run first at the fair?",
+    "वहाँ से क्या लेकर आए?",
+    "What did you bring home from it?"
+   ],
+   [
+    "कोई दिन जो आज भी बिलकुल साफ़ याद है?",
+    "Is there a day you can still see clearly?",
+    "उस दिन आसमान कैसा था?",
+    "What was the sky like that day?"
+   ]
+  ]
+ },
+ {
+  "id": "roads",
+  "hi": "रास्ते",
+  "en": "Going away",
+  "q": [
+   [
+    "सबसे पहले घर से दूर कहाँ {गए|गईं}?",
+    "Where was the first far place you went?",
+    "वहाँ सबसे अजीब क्या लगा?",
+    "What seemed strangest there?"
+   ],
+   [
+    "पहली बार रेल में कब {बैठे|बैठीं}?",
+    "When were you first on a train?",
+    "खिड़की से क्या दिखा?",
+    "What did you see from the window?"
+   ],
+   [
+    "घर से निकलते समय पोटली में क्या था?",
+    "What was in your bundle when you left home?",
+    "उसे किसने बाँधा था?",
+    "Who had tied it?"
+   ],
+   [
+    "नानी के घर का रास्ता कैसा था?",
+    "What was the way to your grandmother's house like?",
+    "पहुँचने पर सबसे पहले कौन मिलता था?",
+    "Who met you first when you arrived?"
+   ],
+   [
+    "बाज़ार कितनी दूर था, और कैसे {जाते थे|जाती थीं}?",
+    "How far was the market, and how did you get there?",
+    "रास्ते में कहाँ रुकते थे?",
+    "Where did you stop on the way?"
+   ],
+   [
+    "इस घर में पहली बार कब {आए|आईं}?",
+    "When did you first come to this house?",
+    "दरवाज़े पर कौन खड़ा था?",
+    "Who was standing at the door?"
+   ],
+   [
+    "पहली बार शहर देखा तो क्या लगा?",
+    "What did you think when you first saw a city?",
+    "गाँव लौटकर क्या बताया?",
+    "What did you say when you got back?"
+   ],
+   [
+    "घर की याद सबसे ज़्यादा कब आई?",
+    "When did you miss home the most?",
+    "तब आप क्या {करते थे|करती थीं}?",
+    "What did you do then?"
+   ],
+   [
+    "कोई सफ़र जिसमें कुछ गड़बड़ हो गई?",
+    "Was there a journey where something went wrong?",
+    "फिर कैसे पहुँचे?",
+    "How did you get there in the end?"
+   ],
+   [
+    "दूर गए किसी की चिट्ठी या ख़बर कैसे आती थी?",
+    "How did news come from someone far away?",
+    "उसे पढ़कर कौन सुनाता था?",
+    "Who read it out?"
+   ],
+   [
+    "पहली बार टेलीफ़ोन पर किसकी आवाज़ सुनी?",
+    "Whose was the first voice you heard on a telephone?",
+    "आपने क्या कहा?",
+    "What did you say?"
+   ],
+   [
+    "कौन-सी जगह दोबारा देखने का मन है?",
+    "Which place would you like to see again?",
+    "वहाँ जाकर सबसे पहले क्या करेंगे?",
+    "What would you do there first?"
+   ],
+   [
+    "कोई अजनबी जिसने रास्ते में मदद की?",
+    "Was there a stranger who helped you on the way?",
+    "उन्होंने क्या किया?",
+    "What did they do?"
+   ],
+   [
+    "गाँव से बाहर की कौन-सी चीज़ पहली बार देखकर हैरानी हुई?",
+    "What thing from outside amazed you the first time?",
+    "घर वालों ने क्या कहा?",
+    "What did the family say?"
+   ],
+   [
+    "घर लौटने पर कैसा लगा?",
+    "What was it like to come home?",
+    "क्या कुछ बदल गया था?",
+    "Had anything changed?"
+   ]
+  ]
+ },
+ {
+  "id": "work",
+  "hi": "काम",
+  "en": "Work",
+  "q": [
+   [
+    "हाथों ने सबसे पहले कौन-सा काम सीखा?",
+    "What was the first work your hands learned?",
+    "किसने सिखाया?",
+    "Who taught you?"
+   ],
+   [
+    "सुबह उठकर सबसे पहले क्या करना पड़ता था?",
+    "What had to be done first on getting up?",
+    "उसमें साथ कौन देता था?",
+    "Who did it with you?"
+   ],
+   [
+    "कौन-सा काम करना अच्छा लगता था?",
+    "Which work did you like doing?",
+    "उसमें क्या अच्छा लगता था?",
+    "What was good about it?"
+   ],
+   [
+    "और कौन-सा काम बिलकुल नहीं भाता था?",
+    "And which work could you not stand?",
+    "उससे कैसे {बचते थे|बचती थीं}?",
+    "How did you get out of it?"
+   ],
+   [
+    "धान, गेहूँ या फ़सल के दिनों में घर कैसा होता था?",
+    "What was the house like at harvest?",
+    "उन दिनों कौन-सा गीत चलता था?",
+    "What was sung on those days?"
+   ],
+   [
+    "सिलाई, बुनाई या कोई और हुनर, क्या बनाते थे हाथ से?",
+    "What did you make with your hands?",
+    "उनमें से कुछ बचा है?",
+    "Is any of it still here?"
+   ],
+   [
+    "पहली कमाई का क्या किया?",
+    "What did you do with the first money you earned?",
+    "वह पैसा कहाँ रखा था?",
+    "Where did you keep it?"
+   ],
+   [
+    "काम करते हुए किसके साथ बातें होती थीं?",
+    "Whom did you talk with while working?",
+    "बातें किस बारे में होती थीं?",
+    "What did you talk about?"
+   ],
+   [
+    "कोई काम जो आप आँख बंद करके कर सकते हैं?",
+    "What work could you do with your eyes shut?",
+    "उसे करके दिखाइए, और बताते जाइए।",
+    "Show us, and tell as you go."
+   ],
+   [
+    "घर का हिसाब कौन रखता था?",
+    "Who kept the household's accounts?",
+    "पैसे कहाँ छिपाए जाते थे?",
+    "Where was money hidden?"
+   ],
+   [
+    "किस काम पर किसी ने आपकी तारीफ़ की?",
+    "What work of yours was once praised?",
+    "उन्होंने क्या कहा था?",
+    "What did they say?"
+   ],
+   [
+    "ऐसा कौन-सा काम या औज़ार था जो अब दिखता ही नहीं?",
+    "Which tool or trade has quite disappeared?",
+    "वह कैसे काम करता था?",
+    "How did it work?"
+   ],
+   [
+    "गर्मी की दोपहर का काम क्या होता था?",
+    "What was the work of a hot afternoon?",
+    "थकने पर क्या पीते थे?",
+    "What did you drink when tired?"
+   ],
+   [
+    "बच्चों को पालते हुए, अपने या दूसरों के, कौन-सी तरकीब काम आई?",
+    "What trick worked in raising children, your own or others'?",
+    "वह किससे सीखी?",
+    "Whom did you learn it from?"
+   ],
+   [
+    "आज के किसी काम में क्या ग़लत होता देखते हैं?",
+    "What do you see people doing wrong in some work today?",
+    "सही तरीक़ा क्या है?",
+    "What is the right way?"
+   ]
+  ]
+ },
+ {
+  "id": "people",
+  "hi": "लोग",
+  "en": "People",
+  "q": [
+   [
+    "घर में सबसे ज़्यादा कौन हँसाता था?",
+    "Who made everyone laugh?",
+    "उनकी कोई एक बात सुनाइए।",
+    "Tell us one thing they said."
+   ],
+   [
+    "आपकी दादी या नानी की आवाज़ कैसी थी?",
+    "What was your own grandmother's voice like?",
+    "वे अक्सर क्या कहती थीं?",
+    "What did she often say?"
+   ],
+   [
+    "आपकी माँ के हाथ कैसे थे?",
+    "What were your mother's hands like?",
+    "वे हाथ सबसे ज़्यादा क्या करते थे?",
+    "What did those hands do most?"
+   ],
+   [
+    "आपके पिता कब ख़ुश दिखते थे?",
+    "When did your father look happy?",
+    "उन्हें किस बात पर ग़ुस्सा आता था?",
+    "What made him angry?"
+   ],
+   [
+    "गाँव में सबसे अनोखा आदमी या औरत कौन था?",
+    "Who was the most unusual person in the village?",
+    "लोग उनके बारे में क्या कहते थे?",
+    "What did people say about them?"
+   ],
+   [
+    "किसने आपको बिना माँगे कुछ दिया?",
+    "Who gave you something without being asked?",
+    "आपने उसका क्या किया?",
+    "What did you do with it?"
+   ],
+   [
+    "घर में किसकी बात कोई नहीं टालता था?",
+    "Whose word did nobody in the house refuse?",
+    "कभी किसी ने टाली?",
+    "Did anyone ever?"
+   ],
+   [
+    "आपके भाई-बहनों में कौन कैसा था?",
+    "What was each of your brothers and sisters like?",
+    "आप उनमें कैसे {थे|थीं}?",
+    "And what were you like among them?"
+   ],
+   [
+    "जो बच्चे अब बड़े हो गए हैं, उनमें से कोई बचपन में क्या करता था?",
+    "What did one of today's grown-ups do as a child?",
+    "तब आपने क्या कहा?",
+    "What did you say then?"
+   ],
+   [
+    "दरवाज़े पर कौन-कौन आता था: फेरीवाला, गाने वाला, डाकिया?",
+    "Who came to the door: pedlars, singers, the postman?",
+    "उनकी पुकार कैसी थी?",
+    "How did they call out?"
+   ],
+   [
+    "किससे आपने सबसे बड़ी बात सीखी?",
+    "From whom did you learn the biggest thing?",
+    "वह बात क्या थी?",
+    "What was it?"
+   ],
+   [
+    "दादा-दादी या पुरखों के बारे में घर में कौन-सा क़िस्सा चलता है?",
+    "What tale about your forebears is told in the family?",
+    "वह आपने किससे सुना?",
+    "Whom did you hear it from?"
+   ],
+   [
+    "कोई झगड़ा जिस पर आज हँसी आती है?",
+    "Is there a quarrel you laugh about now?",
+    "पहले कौन माना?",
+    "Who gave in first?"
+   ],
+   [
+    "जीवनसाथी या किसी अपने की कौन-सी आदत याद आती है?",
+    "Which habit of someone close do you remember?",
+    "वह आदत आपको तब कैसी लगती थी?",
+    "How did you like it at the time?"
+   ],
+   [
+    "आपके पोते-पोतियों में किसमें किस पुरखे की झलक है?",
+    "Which of the young ones takes after which elder?",
+    "किस बात में?",
+    "In what way?"
+   ]
+  ]
+ },
+ {
+  "id": "feasts",
+  "hi": "त्योहार और गीत",
+  "en": "Feasts and songs",
+  "q": [
+   [
+    "किस दिन नए कपड़े मिलते थे?",
+    "On which day were there new clothes?",
+    "सबसे प्यारा कपड़ा कैसा था?",
+    "What was the dearest one like?"
+   ],
+   [
+    "साल का कौन-सा दिन सबसे अच्छा लगता था?",
+    "Which day of the year did you love best?",
+    "उस दिन सुबह से रात तक क्या होता था?",
+    "What happened from morning to night?"
+   ],
+   [
+    "वह गीत जो माँ काम करते हुए गाती थीं, थोड़ा सुनाइए।",
+    "Sing a little of what your mother sang at work.",
+    "उस गीत का मतलब क्या है?",
+    "What does the song mean?"
+   ],
+   [
+    "त्योहार पर कौन-सी चीज़ सिर्फ़ उसी दिन बनती थी?",
+    "What was made only on the festival day?",
+    "उसे सबसे पहले कौन चखता था?",
+    "Who tasted it first?"
+   ],
+   [
+    "किसी की शादी की कोई बात जो भूलती नहीं?",
+    "What from a wedding have you never forgotten?",
+    "उसमें आप क्या कर {रहे थे|रही थीं}?",
+    "What were you doing in it?"
+   ],
+   [
+    "बच्चा होने पर कौन-सा गीत गाया जाता था?",
+    "What was sung when a child was born?",
+    "थोड़ा गाकर सुनाएँगे?",
+    "Will you sing a little?"
+   ],
+   [
+    "दीया, आग या रोशनी वाली कोई रात याद है?",
+    "Do you remember a night of lamps or bonfires?",
+    "दीये कौन बनाता था?",
+    "Who made the lamps?"
+   ],
+   [
+    "रंग खेलने का सबसे यादगार दिन कौन-सा था?",
+    "Which was the most memorable day of colours?",
+    "सबसे ज़्यादा किसको रंगा?",
+    "Who got coloured the most?"
+   ],
+   [
+    "गाँव में नाटक, नाच या गाने वाले कब आते थे?",
+    "When did players, dancers or singers come to the village?",
+    "रात भर जागकर क्या देखा?",
+    "What did you stay up all night to see?"
+   ],
+   [
+    "लोरी कौन-सी गाते थे?",
+    "Which lullaby did you sing?",
+    "गाकर सुनाइए।",
+    "Sing it for us."
+   ],
+   [
+    "मिलकर गाने वाले गीत किस काम के समय गाते थे?",
+    "What work had songs that people sang together?",
+    "शुरू कौन करता था?",
+    "Who began the song?"
+   ],
+   [
+    "कोई व्रत या रिवाज जो आपके घर में अलग तरह से होता था?",
+    "Which custom was done differently in your house?",
+    "ऐसा क्यों?",
+    "Why so?"
+   ],
+   [
+    "पहली बार रेडियो या सिनेमा कब सुना-देखा?",
+    "When did you first hear a radio or see a film?",
+    "कौन-सा गाना याद रह गया?",
+    "Which song stayed with you?"
+   ],
+   [
+    "कोई कहावत या पहेली सुनाइए।",
+    "Tell us a saying or a riddle.",
+    "उसका जवाब या मतलब?",
+    "And its answer, or meaning?"
+   ],
+   [
+    "जो गीत आप चाहते हैं कि बच्चे याद रखें, वह सुनाइए।",
+    "Sing the song you want the children to remember.",
+    "यह आपने कहाँ सीखा?",
+    "Where did you learn it?"
+   ]
+  ]
+ },
+ {
+  "id": "hard",
+  "hi": "मुश्किल दिन",
+  "en": "Hard days",
+  "hard": true,
+  "after": 5,
+  "q": [
+   [
+    "जिस साल सब कुछ कम था, तब घर कैसे चला?",
+    "The year there was little of anything, how did you manage?",
+    "तब किसने साथ दिया?",
+    "Who stood by you then?"
+   ],
+   [
+    "कभी बाढ़, सूखा या आग देखी?",
+    "Did you ever see flood, drought or fire?",
+    "उसके बाद सबसे पहले क्या किया?",
+    "What did you do first afterwards?"
+   ],
+   [
+    "किसकी याद अब भी आती है?",
+    "Whom do you still miss?",
+    "उनके बारे में क्या बताना चाहेंगे?",
+    "What would you like us to know about them?"
+   ],
+   [
+    "कब लगा कि अब हिम्मत नहीं है, और फिर कैसे आई?",
+    "When did your courage fail, and how did it come back?",
+    "उस समय क्या बात काम आई?",
+    "What helped?"
+   ],
+   [
+    "कोई बीमारी का समय जो घर पर भारी पड़ा?",
+    "Was there an illness that weighed on the house?",
+    "इलाज कौन करता था?",
+    "Who did the healing?"
+   ],
+   [
+    "क्या छोड़ना पड़ा जिसे आप छोड़ना नहीं चाहते थे?",
+    "What did you have to give up that you did not want to?",
+    "उसका अब क्या लगता है?",
+    "How does it feel now?"
+   ],
+   [
+    "कभी किसी ने साथ अन्याय किया?",
+    "Were you ever treated unjustly?",
+    "आपने क्या किया?",
+    "What did you do?"
+   ],
+   [
+    "कोई फ़ैसला जो दूसरों ने आपके लिए लिया?",
+    "Was there a choice that others made for you?",
+    "आप होते तो क्या चुनते?",
+    "What would you have chosen?"
+   ],
+   [
+    "सबसे लंबी रात कौन-सी थी?",
+    "Which was your longest night?",
+    "सुबह कैसे हुई?",
+    "How did morning come?"
+   ],
+   [
+    "दुख के दिनों में क्या गाते या कहते थे?",
+    "What did you sing or say in sorrow?",
+    "वह अब भी याद है?",
+    "Do you still remember it?"
+   ],
+   [
+    "कोई बात जिसका अफ़सोस रह गया?",
+    "Is there something you are still sorry about?",
+    "उनसे अब क्या कहते?",
+    "What would you say to them now?"
+   ],
+   [
+    "लड़ाई, दंगे या किसी डर का समय याद है?",
+    "Do you remember a time of war, riot or fear?",
+    "घर में सब कैसे रहे?",
+    "How did the household get through?"
+   ],
+   [
+    "जब आप बहुत अकेले थे, तब क्या सहारा था?",
+    "When you were very alone, what held you?",
+    "किसी को पता था?",
+    "Did anyone know?"
+   ],
+   [
+    "कोई नुक़सान जो बाद में भलाई निकला?",
+    "Was there a loss that turned out well?",
+    "कब समझ आया?",
+    "When did you see it?"
+   ],
+   [
+    "जो मुश्किल आपने झेली, उससे बच्चों को क्या सीखना चाहिए?",
+    "What should the children learn from what you came through?",
+    "और क्या कभी न सीखना पड़े?",
+    "And what should they never have to learn?"
+   ]
+  ]
+ },
+ {
+  "id": "words",
+  "hi": "बोली",
+  "en": "Our words",
+  "q": [
+   [
+    "कौन-सा शब्द सिर्फ़ हमारे घर में बोला जाता है?",
+    "Which word is only said in our house?",
+    "वह कहाँ से आया?",
+    "Where did it come from?"
+   ],
+   [
+    "ग़ुस्से में क्या {कहते थे|कहती थीं}?",
+    "What did you say when you were angry?",
+    "प्यार में क्या कहते हैं?",
+    "And what do you say with love?"
+   ],
+   [
+    "अपनी बोली में एक से दस तक गिनिए।",
+    "Count from one to ten in your own tongue.",
+    "और उससे आगे?",
+    "And beyond?"
+   ],
+   [
+    "घर के रिश्तों के नाम अपनी बोली में बताइए।",
+    "Name the family relations in your own tongue.",
+    "आपको कौन क्या कहकर बुलाता है?",
+    "What does each one call you?"
+   ],
+   [
+    "बच्चे को पुचकारने के शब्द कौन-से हैं?",
+    "What words do you use to coax a baby?",
+    "वही शब्द आपसे कौन कहता था?",
+    "Who said them to you?"
+   ],
+   [
+    "किसी को आशीर्वाद कैसे देते हैं?",
+    "How do you bless someone?",
+    "सबसे बड़ा आशीर्वाद कौन-सा है?",
+    "Which is the greatest blessing?"
+   ],
+   [
+    "कोई गाली जो बुरी नहीं, बस मज़ेदार है?",
+    "Is there a scolding word that is not cruel, only funny?",
+    "वह किसे कहते थे?",
+    "Who got called that?"
+   ],
+   [
+    "महीनों और मौसमों को अपनी बोली में क्या कहते हैं?",
+    "What are the months and seasons called?",
+    "कौन-से महीने में क्या होता था?",
+    "What happened in which month?"
+   ],
+   [
+    "रसोई की वे चीज़ें गिनाइए जिनका हिंदी नाम अलग है।",
+    "Name the kitchen things that have their own word.",
+    "इनमें से कौन-सी अब नहीं रही?",
+    "Which of them are gone?"
+   ],
+   [
+    "बारिश के कितने नाम हैं आपकी बोली में?",
+    "How many words has your tongue for rain?",
+    "हर एक कैसी बारिश है?",
+    "What kind of rain is each?"
+   ],
+   [
+    "अपनी बोली में हमें एक छोटी कहानी सुनाइए।",
+    "Tell us a short story in your own tongue.",
+    "इसे हिंदी में कहेंगे तो क्या छूट जाएगा?",
+    "What would be lost in another language?"
+   ],
+   [
+    "कोई शब्द जिसका मतलब एक वाक्य में भी नहीं आता?",
+    "Is there a word a whole sentence cannot explain?",
+    "उसे कब बोलते हैं?",
+    "When is it said?"
+   ],
+   [
+    "बचपन की कोई तुकबंदी या खेल का गीत सुनाइए।",
+    "Say a rhyme from your childhood games.",
+    "इसके साथ क्या करते थे?",
+    "What did one do along with it?"
+   ],
+   [
+    "लोग आपके गाँव की बोली को कैसे पहचानते हैं?",
+    "How do people recognise the speech of your village?",
+    "पास के गाँव से क्या अलग है?",
+    "How is the next village different?"
+   ],
+   [
+    "ऐसी कौन-सी बात है जो सिर्फ़ अपनी बोली में ही कही जा सकती है?",
+    "What can only be said in your own tongue?",
+    "वह आज कहिए।",
+    "Say it today."
+   ]
+  ]
+ },
+ {
+  "id": "after",
+  "hi": "जो आएँगे",
+  "en": "For those to come",
+  "after": 10,
+  "q": [
+   [
+    "आपका नाम किसने रखा, और क्यों?",
+    "Who gave you your name, and why?",
+    "आपको अपना नाम कैसा लगता है?",
+    "Do you like your name?"
+   ],
+   [
+    "जो बच्चा अभी पैदा नहीं हुआ, उसे क्या बताएँगे?",
+    "What would you tell a child who is not born yet?",
+    "उसके लिए कोई गीत?",
+    "A song for that child?"
+   ],
+   [
+    "आपके समय की कौन-सी चीज़ आप चाहेंगे कि बनी रहे?",
+    "What from your time would you like to last?",
+    "उसे बचाने के लिए क्या करना होगा?",
+    "What would it take to keep it?"
+   ],
+   [
+    "ज़िंदगी में किस बात पर गर्व है?",
+    "What in your life are you proud of?",
+    "उस दिन किसने देखा?",
+    "Who saw it that day?"
+   ],
+   [
+    "सबसे अच्छी सलाह जो आपको मिली?",
+    "What was the best advice you were given?",
+    "आपने मानी?",
+    "Did you take it?"
+   ],
+   [
+    "आज की दुनिया में क्या अच्छा लगता है जो तब नहीं था?",
+    "What is good today that you did not have then?",
+    "और क्या तब बेहतर था?",
+    "And what was better then?"
+   ],
+   [
+    "ख़ुश रहने की आपकी तरकीब क्या है?",
+    "What is your way of staying glad?",
+    "यह कब सीखी?",
+    "When did you learn it?"
+   ],
+   [
+    "घर की कौन-सी रस्म या आदत आगे चलती रहे?",
+    "Which habit of this house should go on?",
+    "वह किसने शुरू की?",
+    "Who began it?"
+   ],
+   [
+    "परिवार को किस बात का ध्यान रखना चाहिए?",
+    "What should the family take care of?",
+    "झगड़ा हो तो क्या करें?",
+    "And if they quarrel?"
+   ],
+   [
+    "आप किस तरह याद किए जाना चाहेंगे?",
+    "How would you like to be remembered?",
+    "किस चीज़ को देखकर आपकी याद आए?",
+    "What should bring you to mind?"
+   ],
+   [
+    "कोई बात जो आपने कभी किसी को नहीं बताई और अब बताना चाहें?",
+    "Is there something you have never told and now would like to?",
+    "इसे अब तक क्यों रखा?",
+    "Why did you keep it till now?"
+   ],
+   [
+    "जो आपको सुन रहा है, उससे कुछ पूछना चाहेंगे?",
+    "Would you like to ask something of whoever is listening?",
+    "क्या चाहेंगे कि वे जवाब दें?",
+    "What answer do you hope for?"
+   ],
+   [
+    "घर की किस चीज़ की कहानी किसी को पता होनी चाहिए?",
+    "Which thing in this house has a story someone should know?",
+    "वह कहाँ से आई?",
+    "Where did it come from?"
+   ],
+   [
+    "अगर एक दिन फिर से जी सकें, तो कौन-सा?",
+    "If you could live one day again, which?",
+    "उस दिन सबसे पहले क्या करेंगे?",
+    "What would you do first that day?"
+   ],
+   [
+    "आख़िर में, बच्चों के लिए आपका आशीर्वाद?",
+    "Last of all, your blessing for the children?",
+    "और आज के लिए, बस इतना?",
+    "And for today, is that all?"
+   ]
+  ]
+ }
+]
