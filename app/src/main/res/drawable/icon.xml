@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A patch of old cloth with a voice sewn across it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#f1e4cb" android:pathData="M10,10h88v88h-88z" />
+    <path android:strokeColor="#27466b" android:strokeWidth="2.5" android:strokeLineCap="round" android:pathData="M18,18h8M34,18h8M50,18h8M66,18h8M82,18h8M18,90h8M34,90h8M50,90h8M66,90h8M82,90h8" />
+    <path android:strokeColor="#a83a2c" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M22,54h4M32,58L36,49M43,66L48,41M55,74L60,33M67,65L72,43M79,57L83,50M89,54h3" />
+</vector>

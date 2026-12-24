@@ -67,7 +67,7 @@ class Vault(val dir: File) {
         if (had != null) { discard(id); return had }
         val wanted = runCatching { readCollection(meta.readText()).stories.single() }.getOrNull()
             // The words about it were lost; the voice was not.
-            ?: Story(id = id, number = 1, person = "unknown")
+            ?: Story(id = id, number = 1, person = NOBODY)
         if (!aac.exists() || aac.length() == 0L) { discard(id); return null }
         val part = File(audio, "$id.part")
         val frames = RandomAccessFile(aac, "r").use { raf ->

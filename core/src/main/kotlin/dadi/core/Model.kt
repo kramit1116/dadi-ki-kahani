@@ -72,7 +72,7 @@ data class Quilt(
     }
 
     /** What goes into a copy. */
-    fun forCopies(): Quilt = copy(stories = stories.filter { !it.private && it.out == 0L })
+    fun forCopies(): Quilt = copy(stories = stories.filter { !it.private && it.out == 0L && it.person != NOBODY })
 
     /** The story that speaks for a person in the tree: the chosen one, else the asking, else the first they told. */
     fun voiceOf(person: String): Story? {
@@ -83,6 +83,9 @@ data class Quilt(
     /** All the files a copy needs, by story id or photo name. */
     fun photos(): List<String> = (people.mapNotNull { it.photo } + stories.mapNotNull { it.photo }).distinct().sorted()
 }
+
+/** A story told before anyone said who was telling it. It stays on the phone until somebody does. */
+const val NOBODY = "nobody"
 
 fun newId(): String = UUID.randomUUID().toString().replace("-", "").substring(0, 16)
 
