@@ -1,0 +1,197 @@
+"""Never lose a recording: run against an emulator with the debug APK.  python3 ci/phone.py app-debug.apk
+
+A story is recorded and the app is killed outright; another, and the power is cut; a third with a phone call in the
+middle. After each the app is opened again and what it kept is compared with what had been recorded. Writes
+results/recovery.json and screenshots in shots/.
+"""
+
+import json
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+PKG = "dadi.kahani"
+DATA = f"/data/data/{PKG}/files/quilt"
+SHOTS = Path("shots")
+
+
+def adb(*args, check=True, binary=False, timeout=600):
+    done = subprocess.run(["adb", *args], capture_output=True, check=False, timeout=timeout)
+    if check and done.returncode:
+        sys.exit(f"adb {' '.join(args)} failed: {done.stderr.decode(errors='replace')}")
+    return done.stdout if binary else done.stdout.decode(errors="replace")
+
+
+def shell(command, check=False):
+    return adb("shell", command, check=check)
+
+
+def own(command):
+    """As the app, so that it works whether or not adb is root."""
+    return shell(f"run-as {PKG} sh -c '{command}'")
+
+
+def shot(name):
+    SHOTS.mkdir(exist_ok=True)
+    (SHOTS / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+
+
+def screen():
+    shell("uiautomator dump /data/local/tmp/ui.xml")
+    return shell("cat /data/local/tmp/ui.xml; rm -f /data/local/tmp/ui.xml")
+
+
+def tap(label, tries=20):
+    for _ in range(tries):
+        xml = screen()
+        found = re.search(rf'text="{re.escape(label)}[^"]*"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+        if found:
+            a, b, c, d = map(int, found.groups())
+            shell(f"input tap {(a + c) // 2} {(b + d) // 2}")
+            return
+        if "isn't responding" in xml:
+            shell("input keyevent ENTER")
+        time.sleep(2)
+    print(screen()[:4000])
+    sys.exit(f"no button {label}")
+
+
+def clock():
+    return float(shell("date +%s.%N", check=True))
+
+
+def size(path):
+    found = own(f"stat -c %s {path} 2>/dev/null").strip()
+    return int(found) if found.isdigit() else 0
+
+
+def recording():
+    names = [n for n in own(f"ls {DATA}/rec 2>/dev/null").split() if n.endswith(".aac")]
+    return f"{DATA}/rec/{names[0]}" if names else None
+
+
+def stories():
+    text = own(f"cat {DATA}/collection.json 2>/dev/null")
+    return json.loads(text).get("stories", []) if text.strip().startswith("{") else []
+
+
+def launch():
+    shell("input keyevent WAKEUP; wm dismiss-keyguard")
+    shell(f"am start -W -n {PKG}/dadi.app.MainActivity")
+
+
+def begin():
+    """Press the one button, and note when sound first reached the disk."""
+    launch()
+    tap("वे बोलने लगी हैं")
+    for _ in range(100):
+        path = recording()
+        if path and size(path) > 0:
+            return path, clock()
+        time.sleep(0.2)
+    shot("no-sound")
+    print(shell(f"logcat -d | grep -E 'AndroidRuntime|AudioRecord|MediaCodec|{PKG}' | tail -60"))
+    sys.exit("nothing is being written")
+
+
+def newest(before):
+    for _ in range(60):
+        new = [s for s in stories() if s["id"] not in before]
+        if new:
+            return new[0]
+        time.sleep(1)
+    print(own(f"ls -l {DATA} {DATA}/rec {DATA}/audio"))
+    sys.exit("the story did not come back")
+
+
+def main():
+    results = {}
+    adb("wait-for-device")
+    adb("install", "-r", "-g", sys.argv[1])
+    shell("settings put system screen_off_timeout 600000")
+    shell("settings put secure immersive_mode_confirmations confirmed")
+
+    # 1. Killed outright, with the screen off.
+    before = {s["id"] for s in stories()}
+    path, started = begin()
+    time.sleep(5)
+    shot("recording")
+    shell("input keyevent SLEEP")
+    a = size(path)
+    time.sleep(20)
+    grew = size(path) - a
+    pid = shell(f"pidof {PKG}").strip()
+    killed = clock()
+    own(f"kill -9 {pid}")
+    time.sleep(2)
+    launch()
+    story = newest(before)
+    time.sleep(2)
+    shot("after-kill")
+    results["killed"] = {"recorded_seconds": round(killed - started, 1), "kept_seconds": story["ms"] / 1000, "grew_with_screen_off_bytes": grew}
+
+    # 2. The power goes: the kernel is restarted with nothing written out that was not already.
+    adb("root")
+    time.sleep(3)
+    adb("wait-for-device")
+    before = {s["id"] for s in stories()}
+    path, started = begin()
+    time.sleep(30)
+    cut = clock()
+    subprocess.run(["adb", "shell", "echo b > /proc/sysrq-trigger"], capture_output=True, check=False, timeout=30)
+    time.sleep(15)
+    adb("wait-for-device")
+    for _ in range(120):
+        if shell("getprop sys.boot_completed").strip() == "1":
+            break
+        time.sleep(5)
+    time.sleep(20)
+    adb("root")
+    time.sleep(3)
+    adb("wait-for-device")
+    launch()
+    story = newest(before)
+    time.sleep(2)
+    shot("after-power-cut")
+    results["power_cut"] = {"recorded_seconds": round(cut - started, 1), "kept_seconds": story["ms"] / 1000}
+
+    # 3. A telephone call in the middle. The emulator can ring itself.
+    before = {s["id"] for s in stories()}
+    path, started = begin()
+    time.sleep(10)
+    adb("emu", "gsm", "call", "5551234")
+    time.sleep(3)
+    shell("input keyevent CALL")
+    time.sleep(3)
+    a = size(path)
+    time.sleep(8)
+    grew = size(path) - a
+    shot("during-call")
+    adb("emu", "gsm", "cancel", "5551234")
+    time.sleep(3)
+    launch()
+    time.sleep(10)
+    shot("after-call")
+    ended = clock()
+    tap("बस, पूरी हुई")
+    tap("हाँ, पूरी हुई")
+    story = newest(before)
+    results["call"] = {"elapsed_seconds": round(ended - started, 1), "kept_seconds": story["ms"] / 1000, "bytes_written_during_call": grew, "marks": len(story.get("marks", []))}
+
+    Path("results").mkdir(exist_ok=True)
+    Path("results/recovery.json").write_text(json.dumps(results, indent=1) + "\n")
+    print(json.dumps(results, indent=1))
+    failed = []
+    for name in ("killed", "power_cut"):
+        r = results[name]
+        if r["recorded_seconds"] - r["kept_seconds"] > 2.5:
+            failed.append(f"{name}: lost {r['recorded_seconds'] - r['kept_seconds']:.1f} s")
+    if results["killed"]["grew_with_screen_off_bytes"] < 100_000:
+        failed.append("recording stopped with the screen off")
+    if failed:
+        sys.exit("; ".join(failed))
+
+
+main()

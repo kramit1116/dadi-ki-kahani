@@ -1,0 +1,47 @@
+name: build
+on:
+  push:
+    branches: [main, claude/ci]
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Test and build
+        run: ./gradlew --no-daemon :core:test :app:assembleRelease :app:assembleDebug :app:assembleDebugAndroidTest
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dadi-ki-kahani-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          retention-days: 14
+      - name: Lint
+        run: ./gradlew --no-daemon :app:lintDebug || { cat app/build/reports/lint-results-debug.txt; exit 1; }
+      - name: Start an emulator
+        run: ci/emulator.sh
+        timeout-minutes: 14
+      - name: Microphone, player, zip and book on a real Android
+        run: |
+          ./gradlew --no-daemon :app:installDebug :app:installDebugAndroidTest
+          adb shell am instrument -w -r dadi.kahani.test/androidx.test.runner.AndroidJUnitRunner | tee instrument.txt
+          mkdir -p out && adb pull /sdcard/Android/data/dadi.kahani/files/out out || true
+          grep -q '^OK (' instrument.txt
+          adb shell pm clear dadi.kahani
+        timeout-minutes: 8
+      - name: Never lose a recording
+        run: python3 ci/phone.py app/build/outputs/apk/debug/app-debug.apk
+        timeout-minutes: 15
+      - name: Show the measurements
+        if: always()
+        run: cat results/recovery.json || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: emulator
+          path: |
+            shots/
+            out/
+            results/recovery.json
+          retention-days: 14
