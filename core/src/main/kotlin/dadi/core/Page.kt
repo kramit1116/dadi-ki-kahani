@@ -41,7 +41,7 @@ private fun patch(c: Quilt, s: Story): String = buildString {
     val levels = Stitches.decode(s.stitches)
     val rows = maxOf(1, (levels.size + PER - 1) / PER)
     append("<article class=\"patch\" id=\"$anchor\" style=\"--cloth:${CLOTH[dye]};--dye:${DYES[dye]}\">")
-    append("<p class=\"n\">${if (s.consent) "०" else "${s.number}"}</p>")
+    append("<p class=\"n\">${if (s.consent) "0" else "${s.number}"}</p>")
     val hi = if (s.consent) "पहले पूछा" else s.questionHi.ifEmpty { "उन्होंने बस बोलना शुरू किया" }
     val en = if (s.consent) "First, we asked" else s.questionEn.ifEmpty { "They just began to talk" }
     append("<h3><span lang=\"hi\">${esc(hi)}</span><span class=\"en\" lang=\"en\">${esc(en)}</span></h3>")
@@ -134,8 +134,8 @@ svg{display:block;width:100%}
 path{fill:none;stroke-width:2.1;stroke-linecap:round}
 .chalk{stroke:#b9a27a;display:none}
 .thread{stroke:var(--dye);stroke-width:2.4}
-.js .chalk{display:inline}
-.js .thread{clip-path:var(--done,inset(0 100% 100% 0))}
+.sewing .chalk{display:inline}
+.sewing .thread{clip-path:var(--done,inset(0 100% 100% 0))}
 audio{display:block;width:100%;min-height:48px}
 a{color:#7a2419}
 .file{font-size:.85rem;margin-top:.25rem}
@@ -153,7 +153,7 @@ a{color:#7a2419}
 small{font-size:.9rem;color:#4a3b32}
 :focus-visible{outline:4px solid #27466b;outline-offset:3px}
 .book{display:none}
-@media print{body{background:#fff;font-size:12pt}.tree,audio,.marks{display:none}.quilt{display:block;outline:0}.patch{break-inside:avoid;background:#fff;border-bottom:1pt dashed #999;padding:12pt 0}.js .thread{clip-path:none}.js .chalk{display:none}a{color:inherit;text-decoration:none}.book{display:block}}
+@media print{body{background:#fff;font-size:12pt}.tree,audio,.marks{display:none}.quilt{display:block;outline:0}.patch{break-inside:avoid;background:#fff;border-bottom:1pt dashed #999;padding:12pt 0}.sewing .thread{clip-path:none}.sewing .chalk{display:none}a{color:inherit;text-decoration:none}.book{display:block}}
 """
 
 private val SCRIPT = """
@@ -164,7 +164,8 @@ var p=a.closest('.patch'),s=p.querySelector('svg');
 p.querySelectorAll('[data-t]').forEach(function(m){m.onclick=function(e){e.preventDefault();at(a,function(){a.currentTime=+m.dataset.t})}});
 a.addEventListener('play',function(){all.forEach(function(b){if(b!==a)b.pause()});sew()});
 a.addEventListener('seeked',sew);
-function sew(){if(!s)return;var n=+s.dataset.n,per=+s.dataset.per,rows=Math.ceil(n/per),done=(a.currentTime/(a.duration||1))*n,r=Math.floor(done/per),x=8+(done%per)*6,W=per*6+12;
+a.addEventListener('ended',function(){if(s)s.classList.remove('sewing')});
+function sew(){if(!s)return;s.classList.add('sewing');var n=+s.dataset.n,per=+s.dataset.per,rows=Math.ceil(n/per),done=(a.currentTime/(a.duration||1))*n,r=Math.floor(done/per),x=8+(done%per)*6,W=per*6+12;
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){r=Math.min(rows,r+1);x=0}
 s.querySelector('.thread').style.setProperty('--done','path("M0 0H'+W+'V'+r*34+'H'+x+'V'+(r+1)*34+'H0Z")');
 if(!a.paused)requestAnimationFrame(sew)}

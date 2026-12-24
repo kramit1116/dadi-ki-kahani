@@ -46,7 +46,7 @@ fun sha256(input: InputStream): String {
 }
 
 private fun slug(c: Quilt, id: String): String {
-    val name = c.person(id)?.name.orEmpty().lowercase()
+    val name = latin(c.person(id)?.name.orEmpty()).lowercase()
     val s = name.map { if (it in 'a'..'z' || it in '0'..'9') it else ' ' }.joinToString("").trim().split(Regex(" +")).firstOrNull().orEmpty()
     return s.take(16).ifEmpty { "voice" }
 }

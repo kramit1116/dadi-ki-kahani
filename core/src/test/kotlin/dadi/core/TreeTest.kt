@@ -8,6 +8,10 @@ class TreeTest {
     private fun ids(b: List<Branch>): List<String> = b.flatMap { x -> x.people.map { it.id } + ids(x.children) }
     private fun p(id: String, born: Int? = null, vararg parents: String, partner: String? = null) = Person(id, id, born = born, parents = parents.toList(), partner = partner)
 
+    @Test fun devanagariNamesBecomeFileNames() {
+        assertEquals(listOf("sita devi", "rameshvar", "usha", "anil", "pihu", "mira", "kamala", "Anil"), listOf("सीता देवी", "रामेश्वर", "उषा", "अनिल", "पीहू", "मीरा", "कमला", "Anil").map(::latin))
+    }
+
     @Test fun oneTwelveAndSixtyPeopleEachAppearOnce() {
         assertEquals(listOf("a"), ids(tree(listOf(p("a")))))
         val twelve = listOf(p("dadi", 1941), p("dada", 1936, partner = "dadi"), p("usha", 1966, "dadi", "dada"), p("anil", 1963, "dadi", "dada"), p("meena", 1970, partner = "anil"),
