@@ -40,6 +40,19 @@ class Vault(val dir: File) {
         check(tmp.renameTo(file)) { "cannot save" }
     }
 
+    /**
+     * If neither the list nor its copy can be read, they are set aside and a new list is made from the sound files,
+     * so that every voice can still be heard and copied. True when that had to be done.
+     */
+    @Synchronized
+    fun repair(): Boolean {
+        if (runCatching { load() }.isSuccess) return false
+        for (f in listOf(file, backup)) if (f.exists()) check(f.renameTo(File(dir, "${f.name}.broken-${System.nanoTime()}"))) { "cannot set aside" }
+        val found = audio.listFiles().orEmpty().filter { it.name.endsWith(".m4a") && safeId(it.name.removeSuffix(".m4a")) }.sortedBy { it.lastModified() }
+        save(Quilt(stories = found.mapIndexed { i, f -> Story(f.name.removeSuffix(".m4a"), i + 1, NOBODY) }))
+        return true
+    }
+
     @Synchronized
     fun change(how: (Quilt) -> Quilt): Quilt = how(load()).also { save(it) }
 

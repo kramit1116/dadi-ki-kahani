@@ -1,5 +1,5 @@
 # Progress
 
-Done: design and prototype.
+Done: milestones 1-6 (core, export, app, CI checks).
 
-Next: milestone 1 in `docs/design.md`. Start from `prototype/aac/src/main/kotlin/Aac.kt` and `prototype/page/make.mjs`; for the build and the session tests copy the shape of dawa-awaaz (`session/`, `ci/`).
+Known: not tried on a real phone or with a real person. TalkBack not tried. The exported page was tried in Chromium only.

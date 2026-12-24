@@ -186,3 +186,14 @@ About 43 MB an hour. Not WAV (320 MB an hour is too much for an old phone and fo
 If time is short, cut in this order: squares with an address, the drawer of seven days (delete after asking twice), filters. Never patch 0, reading back, or the order "record first, then ask".
 
 `docs/for-people.md` should ask: did she forget the phone? Which question made her talk longest, and which was stupid? Did you hear the laugh? Could your uncle open the folder without you? Is the asking at the beginning how one would really ask one's own grandmother?
+
+## As built (2026-12-25)
+
+Where the build differs from the plan above:
+
+- **Saving the list:** no journal. The list is replaced whole and the copy before it is kept; if both are unreadable, a new list is made from the sound files.
+- **A phone call:** the recording goes on by itself when the call ends, with a mark. Waiting for a touch could lose the rest of a story if the phone lay face down.
+- **तुम or आप:** always आप. What is chosen for each person is the verb form (थे or थीं).
+- **One touch to record** stores the story under nobody; it goes into no copy until somebody says who spoke, and they are then asked.
+- **A person who is gone** has no recording of what others tell about them; touching them in the tree says to ask the others.
+- **Not built:** square codes with a web address, a photo as the question itself.

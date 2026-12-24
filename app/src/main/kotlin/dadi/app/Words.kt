@@ -18,6 +18,7 @@ class Words(val hi: Boolean) {
     val tree get() = p("परिवार का पेड़", "The family tree")
     val give get() = p("प्रति बनाइए या जोड़िए", "Make a copy, or join one")
     val drawer get() = p("निकाली हुई कहानियाँ", "Stories taken out")
+    val repaired get() = p("कहानियों की सूची ख़राब हो गई थी। आवाज़ें सब सुरक्षित हैं; बताइए कौन बोल रहा था।", "The list of stories was damaged. Every voice is safe; say who was speaking.")
     val cutOff get() = p("एक कहानी बीच में कट गई थी। वह सुरक्षित है।", "One story was cut off. It is safe.")
     val hearIt get() = p("उसे सुनिए", "Hear it")
     val back get() = p("वापस", "Back")

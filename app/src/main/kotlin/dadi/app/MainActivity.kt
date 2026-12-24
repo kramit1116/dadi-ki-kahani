@@ -79,6 +79,7 @@ class MainActivity : Activity() {
         setTheme(android.R.style.Theme_Material_Light_NoActionBar)
         super.onCreate(state)
         words = Store.words(this)
+        if (vault.repair()) notice = words.repaired
         vault.sweep(Store.now())
         recovered = Tape.recover(this).map { it.id }
         page = state?.getString("page") ?: "home"

@@ -90,6 +90,18 @@ class AacTest {
         assertEquals(emptyList<String>(), vault.unfinished())
     }
 
+    @Test fun whenTheListAndItsCopyAreBothGoneTheVoicesAreNot() {
+        val vault = Vault(tmp())
+        vault.tell("sita", id = "a1")
+        vault.tell("sita", id = "a2")
+        assertEquals(false, vault.repair())
+        File(vault.dir, "collection.json").writeText("x")
+        File(vault.dir, "collection.bak").writeText("x")
+        assertEquals(true, vault.repair())
+        assertEquals(listOf("a1", "a2"), vault.load().stories.map { it.id }.sorted())
+        assertEquals(2, File(vault.dir, ".").listFiles()!!.count { ".broken-" in it.name })
+    }
+
     @Test fun aDamagedListFallsBackToTheCopyAndIsNeverWrittenOverWithNothing() {
         val vault = Vault(tmp())
         vault.change { it.copy(name = "one") }
