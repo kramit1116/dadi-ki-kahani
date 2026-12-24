@@ -1,8 +1,12 @@
 build/
 .gradle/
+.kotlin/
+local.properties
+*.iml
+.idea/
+shots/
+emulator.log
 node_modules/
 out/
 *.apk
 *.keystore
-local.properties
-.kotlin/

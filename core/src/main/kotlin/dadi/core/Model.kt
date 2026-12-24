@@ -1,0 +1,154 @@
+package dadi.core
+
+import java.util.UUID
+
+/** `woman` chooses the Hindi verb form; null means nobody said. Times are milliseconds since 1970. */
+data class Person(
+    val id: String,
+    val name: String,
+    val call: String = "",
+    val born: Int? = null,
+    val gone: Int? = null,
+    val woman: Boolean? = null,
+    val language: String = "",
+    val parents: List<String> = emptyList(),
+    val partner: String? = null,
+    val photo: String? = null,
+    val changed: Long = 0,
+)
+
+data class Mark(val ms: Long, val label: String = "")
+
+/**
+ * One patch of the quilt. `number` 0 is the asking at the beginning; other stories are numbered from 1 and a number,
+ * once given, never changes. `photo` and Person.photo are names of files in the collection's photos.
+ */
+data class Story(
+    val id: String,
+    val number: Int,
+    val person: String,
+    val consent: Boolean = false,
+    val questionId: String = "",
+    val questionHi: String = "",
+    val questionEn: String = "",
+    val told: String = "",
+    val ms: Long = 0,
+    val stitches: String = "",
+    val words: String = "",
+    val also: List<String> = emptyList(),
+    val marks: List<Mark> = emptyList(),
+    val photo: String? = null,
+    /** Stays on this phone: never put in a copy. */
+    val private: Boolean = false,
+    /** When it was put in the drawer to be taken out, or 0. */
+    val out: Long = 0,
+    val was: String = "",
+    /** The one the tree plays for this person. */
+    val chosen: Boolean = false,
+    val changed: Long = 0,
+)
+
+/** `removed` keeps the number of a story that was taken out, and nothing else about it, so that no old copy brings it back. */
+data class Quilt(
+    val name: String = "",
+    val people: List<Person> = emptyList(),
+    val stories: List<Story> = emptyList(),
+    val removed: Map<String, Int> = emptyMap(),
+    /** Two people found to be one: the dropped id and the one that stands for both. */
+    val same: Map<String, String> = emptyMap(),
+) {
+    fun person(id: String) = people.firstOrNull { it.id == id }
+    fun story(id: String) = stories.firstOrNull { it.id == id }
+    fun consentOf(person: String) = stories.firstOrNull { it.person == person && it.consent && it.out == 0L }
+    fun nextNumber(): Int = maxOf(stories.maxOfOrNull { it.number } ?: 0, removed.values.maxOrNull() ?: 0) + 1
+
+    fun with(story: Story) = copy(stories = stories.filter { it.id != story.id } + story)
+    fun with(person: Person) = copy(people = if (people.any { it.id == person.id }) people.map { if (it.id == person.id) person else it } else people + person)
+
+    /** Gone for good: sound and words. */
+    fun remove(id: String): Quilt {
+        val s = story(id) ?: return this
+        return copy(stories = stories - s, removed = removed + (id to s.number))
+    }
+
+    /** What goes into a copy. */
+    fun forCopies(): Quilt = copy(stories = stories.filter { !it.private && it.out == 0L })
+
+    /** The story that speaks for a person in the tree: the chosen one, else the asking, else the first they told. */
+    fun voiceOf(person: String): Story? {
+        val own = stories.filter { it.person == person && it.out == 0L }.sortedWith(compareBy({ it.number }, { it.id }))
+        return own.firstOrNull { it.chosen } ?: own.firstOrNull { it.consent } ?: own.firstOrNull()
+    }
+
+    /** All the files a copy needs, by story id or photo name. */
+    fun photos(): List<String> = (people.mapNotNull { it.photo } + stories.mapNotNull { it.photo }).distinct().sorted()
+}
+
+fun newId(): String = UUID.randomUUID().toString().replace("-", "").substring(0, 16)
+
+/** Ids and file names from a file we did not write are checked before they go anywhere near a path. */
+fun safeId(s: String) = s.length in 1..40 && s.all { it in 'a'..'z' || it in '0'..'9' || it == '-' }
+fun safePhoto(s: String) = s.endsWith(".jpg") && safeId(s.removeSuffix(".jpg"))
+
+// ---- To and from JSON ----
+
+private fun map(vararg pairs: Pair<String, Any?>) = LinkedHashMap<String, Any?>().apply {
+    for ((k, v) in pairs) if (v != null && v != "" && v != false && v != 0L && !(v is kotlin.collections.Collection<*> && v.isEmpty()) && !(v is Map<*, *> && v.isEmpty())) put(k, v)
+}
+
+fun Person.json() = map(
+    "id" to id, "name" to name, "call" to call, "born" to born, "gone" to gone, "woman" to woman?.let { if (it) "yes" else "no" },
+    "language" to language, "parents" to parents, "partner" to partner, "photo" to photo, "changed" to changed,
+)
+
+fun Story.json() = map(
+    "id" to id, "number" to number, "person" to person, "consent" to consent, "question" to questionId, "hi" to questionHi, "en" to questionEn,
+    "told" to told, "ms" to ms, "words" to words, "also" to also, "marks" to marks.map { map("ms" to it.ms, "label" to it.label).apply { putIfAbsent("ms", 0L) } },
+    "photo" to photo, "private" to private, "out" to out, "was" to was, "chosen" to chosen, "changed" to changed, "stitches" to stitches,
+)
+
+fun Quilt.json(): String = Json.write(
+    linkedMapOf(
+        "format" to "dadi-ki-kahani 1",
+        "name" to name,
+        "people" to people.sortedBy { it.id }.map { it.json() },
+        "stories" to stories.sortedWith(compareBy({ it.number }, { it.id })).map { it.json() },
+        "removed" to removed.toSortedMap().toMap(LinkedHashMap()),
+        "same" to same.toSortedMap().toMap(LinkedHashMap()),
+    ),
+) + "\n"
+
+private fun Map<*, *>.text(k: String) = this[k] as? String ?: ""
+private fun Map<*, *>.long(k: String) = this[k] as? Long ?: 0L
+private fun Map<*, *>.int(k: String) = (this[k] as? Long)?.toInt()
+private fun Map<*, *>.objects(k: String) = (this[k] as? List<*>).orEmpty().filterIsInstance<Map<*, *>>()
+private fun Map<*, *>.texts(k: String) = (this[k] as? List<*>).orEmpty().filterIsInstance<String>()
+
+/** Throws [Json.Bad] for anything that is not a collection of ours; never takes an id or file name that could leave its folder. */
+fun readCollection(text: String): Quilt {
+    val root = Json.read(text) as? Map<*, *> ?: throw Json.Bad("not a collection")
+    val format = root.text("format")
+    if (!format.startsWith("dadi-ki-kahani ")) throw Json.Bad("not a collection")
+    if (format != "dadi-ki-kahani 1") throw Json.Bad("made by a newer app")
+    fun id(s: String) = s.takeIf(::safeId) ?: throw Json.Bad("bad id")
+    fun photo(m: Map<*, *>) = m.text("photo").takeIf { it.isNotEmpty() }?.also { if (!safePhoto(it)) throw Json.Bad("bad photo name") }
+    val people = root.objects("people").map { p ->
+        Person(
+            id(p.text("id")), p.text("name"), p.text("call"), p.int("born"), p.int("gone"),
+            when (p.text("woman")) { "yes" -> true; "no" -> false; else -> null },
+            p.text("language"), p.texts("parents").map(::id), p.text("partner").takeIf { it.isNotEmpty() }?.let(::id), photo(p), p.long("changed"),
+        )
+    }
+    val stories = root.objects("stories").map { s ->
+        Story(
+            id(s.text("id")), s.int("number") ?: 0, id(s.text("person")), s["consent"] == true, s.text("question"), s.text("hi"), s.text("en"),
+            s.text("told"), s.long("ms"), s.text("stitches"), s.text("words"), s.texts("also"),
+            s.objects("marks").map { Mark(it.long("ms").coerceAtLeast(0), it.text("label")) }, photo(s),
+            s["private"] == true, s.long("out"), s.text("was"), s["chosen"] == true, s.long("changed"),
+        ).also { if (it.number < 0 || it.number > 100_000 || (it.number == 0) != it.consent) throw Json.Bad("bad number") }
+    }
+    if (people.map { it.id }.toSet().size != people.size || stories.map { it.id }.toSet().size != stories.size) throw Json.Bad("an id twice")
+    val removed = (root["removed"] as? Map<*, *>).orEmpty().entries.associate { id(it.key as String) to ((it.value as? Long)?.toInt() ?: 0).coerceIn(0, 100_000) }
+    val same = (root["same"] as? Map<*, *>).orEmpty().entries.associate { id(it.key as String) to id(it.value as? String ?: "") }
+    return Quilt(root.text("name"), people, stories, removed, same)
+}
