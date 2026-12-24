@@ -531,10 +531,11 @@ class MainActivity : Activity() {
                     if (Tape.on) { notice = if (why == "mic") words.endedMic else words.endedFull; stopRecording(forced = true) }
                     return
                 }
-                thread.levels = Tape.levels()
-                time.text = clock(Tape.ms)
+                val levels = Tape.levels()
+                if (levels.size != thread.levels.size) thread.levels = levels
+                time.say(clock(Tape.ms))
                 val room = Store.roomSeconds(this@MainActivity)
-                prompt.text = when {
+                prompt.say(when {
                     Tape.interrupted -> words.pausedForCall
                     room < 300 -> words.room(room / 60)
                     !s.consent && Tape.silentMs > 12_000 -> {
@@ -543,7 +544,7 @@ class MainActivity : Activity() {
                         gendered(if (words.hi) hi else en, p?.woman)
                     }
                     else -> ""
-                }
+                })
                 if (dimAt > 0 && Store.now() >= dimAt) dim(true)
                 handler.postDelayed(this, 125)
             }
@@ -721,8 +722,8 @@ class MainActivity : Activity() {
             override fun run() {
                 if (playingId != s.id) return
                 thread.sewn = if (s.ms > 0) player.position.toFloat() / s.ms else 1f
-                time.text = "${clock(player.position)} / ${clock(s.ms)}"
-                button.text = if (player.playing) words.pause else words.play
+                time.say("${clock(player.position)} / ${clock(s.ms)}")
+                button.say(if (player.playing) words.pause else words.play)
                 handler.postDelayed(this, 100)
             }
         }.also { it.run() }
@@ -899,6 +900,9 @@ class MainActivity : Activity() {
         if (photoFor.startsWith("story:")) edit(photoFor.substringAfter(':')) { it.copy(photo = name) }
         else { draft = draft?.copy(photo = name); typed = null; render() }
     }
+
+    /** Only when it changes: a screen reader reads a polite line out again each time it is set. */
+    private fun TextView.say(t: String) { if (text.toString() != t) text = t }
 
     private fun toast(t: String) = android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_LONG).show()
 

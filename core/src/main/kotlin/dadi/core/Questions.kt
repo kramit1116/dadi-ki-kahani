@@ -9,7 +9,8 @@ data class Question(val id: String, val theme: String, private val hiRaw: String
 
 class Theme(val id: String, val hi: String, val en: String, val hard: Boolean, val after: Int, val questions: List<Question>)
 
-private val FORMS = Regex("\\{([^|}]*)\\|([^}]*)}")
+// Android's regular expressions, unlike Java's on a computer, refuse a closing brace that is not escaped.
+private val FORMS = Regex("\\{([^|}]*)\\|([^}]*)\\}")
 fun gendered(s: String, woman: Boolean?) = FORMS.replace(s) { it.groupValues[if (woman == true) 2 else 1] }
 
 /** What to say into a long silence. Read by the grandchild, never aloud by the phone. */
