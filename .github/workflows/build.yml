@@ -27,6 +27,7 @@ jobs:
           ./gradlew --no-daemon :app:installDebug :app:installDebugAndroidTest
           adb shell am instrument -w -r dadi.kahani.test/androidx.test.runner.AndroidJUnitRunner | tee instrument.txt
           mkdir -p out && adb pull /sdcard/Android/data/dadi.kahani/files/out out || true
+          cat out/out/microphone.txt || true
           grep -q '^OK (' instrument.txt
           adb shell pm clear dadi.kahani
         timeout-minutes: 8

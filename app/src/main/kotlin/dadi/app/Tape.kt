@@ -129,7 +129,7 @@ class PhoneMic(private val context: Context) : Mic {
         val rate = 44_100
         val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val record = runCatching {
-            AudioRecord(MediaRecorder.AudioSource.MIC, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min * 4, rate))
+            AudioRecord(MediaRecorder.AudioSource.MIC, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min * 4, rate * 2 * 4) /* room for four seconds, so that a busy phone loses nothing */)
         }.getOrNull() ?: return false
         if (record.state != AudioRecord.STATE_INITIALIZED) { record.release(); return false }
         val codec = runCatching {

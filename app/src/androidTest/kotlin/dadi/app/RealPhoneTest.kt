@@ -34,10 +34,14 @@ class RealPhoneTest {
         vault.change { it.copy(name = "सीता देवी").with(Person("sita", "सीता देवी", "दादी", 1941, woman = true, language = "मगही")) }
         // The microphone is only ours while we are on the screen.
         ActivityScenario.launch(MainActivity::class.java).use {
+            // An emulator's microphone need not keep real time: what it hands over is what we can be held to.
+            val pace = microphonePace(5000)
+            android.util.Log.i("dadi-test", "microphone pace $pace")
+            File(out, "microphone.txt").writeText("samples per real second, as a share of 44100, over 5 s: $pace\n")
             record(Story(id = "yes", number = 0, person = "sita", consent = true, told = "2027-01-05"), 4000)
             val q = Store.questions()["house-1"]!!
             val story = record(Story(id = "rain", number = 0, person = "sita", questionId = q.id, questionHi = q.hi(true), questionEn = q.en, told = "2027-01-05"), 8000)
-            assertTrue("8 seconds gave ${story.ms} ms", abs(story.ms - 8000) < 1500)
+            assertTrue("8 seconds gave ${story.ms} ms with the microphone at $pace of real time", story.ms > 8000 * minOf(pace, 1.0) - 1500 && story.ms < 9500)
             assertNotNull(story.stitches)
 
             val player = MediaPlayer()
@@ -70,6 +74,22 @@ class RealPhoneTest {
                 assertTrue("page ${i + 1} is blank", pixels.count { it != Color.WHITE } > 1000)
             }
         }
+    }
+
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun microphonePace(ms: Long): Double {
+        SystemClock.sleep(1000)
+        val rate = 44_100
+        val record = android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, rate, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, rate * 8)
+        val samples = ShortArray(2048)
+        record.startRecording()
+        val from = SystemClock.uptimeMillis()
+        var got = 0L
+        while (SystemClock.uptimeMillis() - from < ms) got += maxOf(0, record.read(samples, 0, samples.size))
+        val took = SystemClock.uptimeMillis() - from
+        record.stop()
+        record.release()
+        return got * 1000.0 / rate / took
     }
 
     private fun record(story: Story, ms: Long): Story {

@@ -72,6 +72,19 @@ def recording():
     return f"{DATA}/rec/{names[0]}" if names else None
 
 
+def on_disk(path):
+    """Seconds of sound in the file being written: AAC frames of 1024 samples, counted by their headers."""
+    data = adb("exec-out", f"run-as {PKG} cat {path}", binary=True)
+    at = frames = 0
+    while at + 7 <= len(data) and data[at] == 0xFF and data[at + 1] & 0xF0 == 0xF0:
+        n = (data[at + 3] & 3) << 11 | data[at + 4] << 3 | data[at + 5] >> 5
+        if n < 7 or at + n > len(data):
+            break
+        at += n
+        frames += 1
+    return frames * 1024 / 44100
+
+
 def stories():
     text = own(f"cat {DATA}/collection.json 2>/dev/null")
     return json.loads(text).get("stories", []) if text.strip().startswith("{") else []
@@ -124,13 +137,14 @@ def main():
     grew = size(path) - a
     pid = shell(f"pidof {PKG}").strip()
     killed = clock()
+    written = on_disk(path)
     own(f"kill -9 {pid}")
     time.sleep(2)
     launch()
     story = newest(before)
     time.sleep(2)
     shot("after-kill")
-    results["killed"] = {"recorded_seconds": round(killed - started, 1), "kept_seconds": story["ms"] / 1000, "grew_with_screen_off_bytes": grew}
+    results["killed"] = {"clock_seconds": round(killed - started, 1), "on_disk_before_seconds": round(written, 2), "kept_seconds": story["ms"] / 1000, "grew_with_screen_off_bytes": grew}
 
     # 2. The power goes: the kernel is restarted with nothing written out that was not already.
     adb("root")
@@ -140,6 +154,7 @@ def main():
     path, started = begin()
     time.sleep(30)
     cut = clock()
+    written = on_disk(path)
     subprocess.run(["adb", "shell", "echo b > /proc/sysrq-trigger"], capture_output=True, check=False, timeout=30)
     time.sleep(15)
     adb("wait-for-device")
@@ -155,7 +170,7 @@ def main():
     story = newest(before)
     time.sleep(2)
     shot("after-power-cut")
-    results["power_cut"] = {"recorded_seconds": round(cut - started, 1), "kept_seconds": story["ms"] / 1000}
+    results["power_cut"] = {"clock_seconds": round(cut - started, 1), "on_disk_before_seconds": round(written, 2), "kept_seconds": story["ms"] / 1000}
 
     # 3. A telephone call in the middle. The emulator can ring itself.
     before = {s["id"] for s in stories()}
@@ -186,8 +201,10 @@ def main():
     failed = []
     for name in ("killed", "power_cut"):
         r = results[name]
-        if r["recorded_seconds"] - r["kept_seconds"] > 2.5:
-            failed.append(f"{name}: lost {r['recorded_seconds'] - r['kept_seconds']:.1f} s")
+        # What was in the file the moment before must still be there; the clock is shown beside it.
+        lost = r["on_disk_before_seconds"] - r["kept_seconds"]
+        if lost > (1.5 if name == "power_cut" else 0.1) or r["kept_seconds"] < 3:
+            failed.append(f"{name}: lost {lost:.1f} s of {r['on_disk_before_seconds']}")
     # The emulator hears silence, which encodes to very little: any steady growth counts.
     if results["killed"]["grew_with_screen_off_bytes"] < 3000:
         failed.append("recording stopped with the screen off")

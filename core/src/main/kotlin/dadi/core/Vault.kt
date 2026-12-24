@@ -155,9 +155,10 @@ class Vault(val dir: File) {
 }
 
 /** A recording being made. Each frame is a whole thing on its own, so the file is good wherever it stops. */
-class Recording(private val aac: File, private val stitches: File, val id: String) {
+class Recording(aac: File, stitches: File, val id: String) {
     private val sound = FileOutputStream(aac, true)
-    private val thread = FileOutputStream(stitches, true)
+    private val levels = FileOutputStream(stitches, true)
+    private val syncing = java.util.concurrent.atomic.AtomicBoolean()
     private var sinceSync = 0
     var frames = 0L
         private set
@@ -171,24 +172,34 @@ class Recording(private val aac: File, private val stitches: File, val id: Strin
         sound.write(all)
         frames++
         // About once a second: a dead battery costs no more than that.
-        if (++sinceSync >= 43) sync()
+        if (++sinceSync >= 43) syncAside()
     }
 
     @Synchronized
-    fun stitch(level: Int) = thread.write(level)
+    fun stitch(level: Int) = levels.write(level)
+
+    /** Forcing to disk can take a while on an old phone, and the microphone must not be kept waiting for it. */
+    private fun syncAside() {
+        sinceSync = 0
+        if (!syncing.compareAndSet(false, true)) return
+        kotlin.concurrent.thread(name = "dadi-sync") {
+            runCatching { sound.fd.sync(); levels.fd.sync() }
+            syncing.set(false)
+        }
+    }
 
     @Synchronized
     fun sync() {
         sinceSync = 0
         sound.fd.sync()
-        thread.fd.sync()
+        levels.fd.sync()
     }
 
     @Synchronized
     fun close() {
         runCatching { sync() }
         sound.close()
-        thread.close()
+        levels.close()
     }
 }
 
