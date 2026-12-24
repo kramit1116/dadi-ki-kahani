@@ -140,6 +140,8 @@ class MainActivity : Activity() {
         if (to == "record" || to == "after" || to == "join") home() else show(to, about)
     }
 
+    // Android 12 and older come here; newer ones through the callback in onCreate.
+    @android.annotation.SuppressLint("GestureBackNavigation")
     @Suppress("OVERRIDE_DEPRECATION")
     override fun onBackPressed() = goBack()
 

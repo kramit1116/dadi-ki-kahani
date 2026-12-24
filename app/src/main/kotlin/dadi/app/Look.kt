@@ -76,7 +76,7 @@ fun Context.text(value: CharSequence, sp: Int, colour: Int = Look.WORDS, centre:
 }
 
 fun <T : TextView> T.heading(): T {
-    isAccessibilityHeading = true
+    if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
     return this
 }
 
