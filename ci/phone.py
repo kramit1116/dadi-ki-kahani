@@ -90,6 +90,15 @@ def stories():
     return json.loads(text).get("stories", []) if text.strip().startswith("{") else []
 
 
+def why():
+    """What was on the screen and what the app said. The shell's own complaints about run-as are left out."""
+    print("on the screen:", re.findall(r'text="([^"]+)"', screen())[:40])
+    print(shell(f"dumpsys package {PKG} | grep -E 'RECORD_AUDIO|POST_NOTIFICATIONS'"))
+    print(own(f"ls -lR {DATA}"))
+    print(shell("df /data | tail -1; dumpsys audio | grep -iE 'silenc|mode \\(|AudioRecord' | tail -15"))
+    print(shell(f"logcat -d -v brief | grep -v 'avc:' | grep -E 'AndroidRuntime|AudioRecord|AudioFlinger|APM_|MediaCodec|CCodec|ActivityManager.*{PKG}|ForegroundService|Toast|{PKG}' | tail -80"))
+
+
 def launch():
     shell("input keyevent WAKEUP; wm dismiss-keyguard")
     shell(f"am start -W -n {PKG}/dadi.app.MainActivity")
@@ -105,7 +114,7 @@ def begin():
             return path, clock()
         time.sleep(0.2)
     shot("no-sound")
-    print(shell(f"logcat -d | grep -E 'AndroidRuntime|AudioRecord|MediaCodec|{PKG}' | tail -60"))
+    why()
     sys.exit("nothing is being written")
 
 
@@ -119,14 +128,8 @@ def newest(before):
     sys.exit("the story did not come back")
 
 
-def main():
-    results = {}
-    adb("wait-for-device")
-    adb("install", "-r", "-g", sys.argv[1])
-    shell("settings put system screen_off_timeout 600000")
-    shell("settings put secure immersive_mode_confirmations confirmed")
-
-    # 1. Killed outright, with the screen off.
+def killed():
+    # Killed outright, with the screen off.
     before = {s["id"] for s in stories()}
     path, started = begin()
     time.sleep(5)
@@ -144,9 +147,11 @@ def main():
     story = newest(before)
     time.sleep(2)
     shot("after-kill")
-    results["killed"] = {"clock_seconds": round(killed - started, 1), "on_disk_before_seconds": round(written, 2), "kept_seconds": story["ms"] / 1000, "grew_with_screen_off_bytes": grew}
+    return {"clock_seconds": round(killed - started, 1), "on_disk_before_seconds": round(written, 2), "kept_seconds": story["ms"] / 1000, "grew_with_screen_off_bytes": grew}
 
-    # 2. The power goes: the kernel is restarted with nothing written out that was not already.
+
+def power_cut():
+    # The power goes: the kernel is restarted with nothing written out that was not already.
     adb("root")
     time.sleep(3)
     adb("wait-for-device")
@@ -170,9 +175,11 @@ def main():
     story = newest(before)
     time.sleep(2)
     shot("after-power-cut")
-    results["power_cut"] = {"clock_seconds": round(cut - started, 1), "on_disk_before_seconds": round(written, 2), "kept_seconds": story["ms"] / 1000}
+    return {"clock_seconds": round(cut - started, 1), "on_disk_before_seconds": round(written, 2), "kept_seconds": story["ms"] / 1000}
 
-    # 3. A telephone call in the middle. The emulator can ring itself.
+
+def call():
+    # A telephone call in the middle. The emulator can ring itself.
     before = {s["id"] for s in stories()}
     path, started = begin()
     time.sleep(10)
@@ -193,20 +200,41 @@ def main():
     tap("बस, पूरी हुई")
     tap("हाँ, पूरी हुई")
     story = newest(before)
-    results["call"] = {"elapsed_seconds": round(ended - started, 1), "kept_seconds": story["ms"] / 1000, "bytes_written_during_call": grew, "marks": len(story.get("marks", []))}
+    return {"elapsed_seconds": round(ended - started, 1), "kept_seconds": story["ms"] / 1000, "bytes_written_during_call": grew, "marks": len(story.get("marks", []))}
+
+
+def main():
+    results = {}
+    adb("wait-for-device")
+    adb("install", "-r", "-g", sys.argv[1])
+    # Said outright: clearing the app's data after the last test took its permissions with it.
+    shell(f"pm grant {PKG} android.permission.RECORD_AUDIO", check=True)
+    shell(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS", check=True)
+    shell("settings put system screen_off_timeout 600000")
+    shell("settings put secure immersive_mode_confirmations confirmed")
+
+    failed = []
+    for scenario in (killed, power_cut, call):
+        # One that goes wrong must not hide what the others would have shown.
+        try:
+            results[scenario.__name__] = scenario()
+        except SystemExit as error:
+            failed.append(f"{scenario.__name__}: {error}")
+            shell(f"am force-stop {PKG}")
 
     Path("results").mkdir(exist_ok=True)
     Path("results/recovery.json").write_text(json.dumps(results, indent=1) + "\n")
     print(json.dumps(results, indent=1))
-    failed = []
     for name in ("killed", "power_cut"):
+        if name not in results:
+            continue
         r = results[name]
         # What was in the file the moment before must still be there; the clock is shown beside it.
         lost = r["on_disk_before_seconds"] - r["kept_seconds"]
         if lost > (1.5 if name == "power_cut" else 0.1) or r["kept_seconds"] < 3:
             failed.append(f"{name}: lost {lost:.1f} s of {r['on_disk_before_seconds']}")
     # The emulator hears silence, which encodes to very little: any steady growth counts.
-    if results["killed"]["grew_with_screen_off_bytes"] < 3000:
+    if "killed" in results and results["killed"]["grew_with_screen_off_bytes"] < 3000:
         failed.append("recording stopped with the screen off")
     if failed:
         sys.exit("; ".join(failed))
