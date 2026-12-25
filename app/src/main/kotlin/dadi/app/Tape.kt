@@ -12,6 +12,7 @@ import android.media.MediaRecorder
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import dadi.core.Recording
 import dadi.core.Stitcher
 import dadi.core.Story
@@ -130,8 +131,8 @@ class PhoneMic(private val context: Context) : Mic {
         val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val record = runCatching {
             AudioRecord(MediaRecorder.AudioSource.MIC, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min * 4, rate * 2 * 4) /* room for four seconds, so that a busy phone loses nothing */)
-        }.getOrNull() ?: return false
-        if (record.state != AudioRecord.STATE_INITIALIZED) { record.release(); return false }
+        }.onFailure { Log.w(TAG, "no recorder", it) }.getOrNull() ?: return false
+        if (record.state != AudioRecord.STATE_INITIALIZED) { Log.w(TAG, "recorder not ready, buffer $min"); record.release(); return false }
         val codec = runCatching {
             val format = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, rate, 1).apply {
                 setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
@@ -139,9 +140,9 @@ class PhoneMic(private val context: Context) : Mic {
                 setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 16_384)
             }
             MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC).apply { configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE); start() }
-        }.getOrNull() ?: run { record.release(); return false }
-        runCatching { record.startRecording() }
-        if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) { record.release(); codec.release(); return false }
+        }.onFailure { Log.w(TAG, "no AAC encoder", it) }.getOrNull() ?: run { record.release(); return false }
+        runCatching { record.startRecording() }.onFailure { Log.w(TAG, "startRecording refused", it) }
+        if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) { Log.w(TAG, "the microphone did not start"); record.release(); codec.release(); return false }
         going = true
         val audio = context.getSystemService(AudioManager::class.java)
         worker = thread(name = "dadi-record", priority = Thread.MAX_PRIORITY) {
@@ -199,6 +200,10 @@ class PhoneMic(private val context: Context) : Mic {
             }
         }
         return true
+    }
+
+    private companion object {
+        const val TAG = "dadi"
     }
 
     /** Waits until the last frame has been handed over. */

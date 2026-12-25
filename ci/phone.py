@@ -1,7 +1,7 @@
 """Never lose a recording: run against an emulator with the debug APK.  python3 ci/phone.py app-debug.apk
 
-A story is recorded and the app is killed outright; another, and the power is cut; a third with a phone call in the
-middle. After each the app is opened again and what it kept is compared with what had been recorded. Writes
+A story is recorded and the app is killed outright; another with a phone call in the middle; a third, and the power is
+cut. After each the app is opened again and what it kept is compared with what had been recorded. Writes
 results/recovery.json and screenshots in shots/.
 """
 
@@ -121,6 +121,7 @@ def begin():
         time.sleep(0.2)
     shot("no-sound")
     why()
+    print("what the app logged:", shell("logcat -d -v time -s dadi:V | tail -20"))
     sys.exit("nothing is being written")
 
 
@@ -181,7 +182,12 @@ def power_cut():
     story = newest(before)
     time.sleep(2)
     shot("after-power-cut")
-    return {"clock_seconds": round(cut - started, 1), "on_disk_before_seconds": round(written, 2), "kept_seconds": story["ms"] / 1000}
+    result = {"clock_seconds": round(cut - started, 1), "on_disk_before_seconds": round(written, 2), "kept_seconds": story["ms"] / 1000}
+    # And the next story can be begun straight away.
+    begin()
+    result["records_again"] = True
+    shell(f"am force-stop {PKG}")
+    return result
 
 
 def call():
@@ -226,7 +232,8 @@ def main():
     shell("settings put secure immersive_mode_confirmations confirmed")
 
     failed = []
-    for scenario in (killed, power_cut, call):
+    # The power cut comes last: a telephone that has just been restarted should not decide how the call goes.
+    for scenario in (killed, call, power_cut):
         # One that goes wrong must not hide what the others would have shown.
         try:
             results[scenario.__name__] = scenario()
