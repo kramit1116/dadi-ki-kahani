@@ -99,6 +99,12 @@ def why():
     print(shell(f"logcat -d -v brief | grep -v 'avc:' | grep -E 'AndroidRuntime|AudioRecord|AudioFlinger|APM_|MediaCodec|CCodec|ActivityManager.*{PKG}|ForegroundService|Toast|{PKG}' | tail -80"))
 
 
+def telephone():
+    """What Android says of the call, and of who may hear the microphone."""
+    lines = shell("dumpsys telephony.registry | grep -m1 mCallState; dumpsys audio | grep -m2 -iE 'mode( |\\()|actual mode'; dumpsys audio | grep -iE 'silenced' | tail -3")
+    return " / ".join(line.strip() for line in lines.splitlines())
+
+
 def launch():
     shell("input keyevent WAKEUP; wm dismiss-keyguard")
     shell(f"am start -W -n {PKG}/dadi.app.MainActivity")
@@ -185,8 +191,10 @@ def call():
     time.sleep(10)
     adb("emu", "gsm", "call", "5551234")
     time.sleep(3)
-    shell("input keyevent CALL")
+    ringing = telephone()
+    shell("input keyevent KEYCODE_CALL; cmd telecom accept-ringing-call")
     time.sleep(3)
+    talking = telephone()
     a = size(path)
     time.sleep(8)
     grew = size(path) - a
@@ -196,11 +204,15 @@ def call():
     launch()
     time.sleep(10)
     shot("after-call")
-    ended = clock()
     tap("बस, पूरी हुई")
     tap("हाँ, पूरी हुई")
+    # Timed here: the screen can be slow to be read, and the recording goes on until this press.
+    ended = clock()
     story = newest(before)
-    return {"elapsed_seconds": round(ended - started, 1), "kept_seconds": story["ms"] / 1000, "bytes_written_during_call": grew, "marks": len(story.get("marks", []))}
+    marks = len(story.get("marks", []))
+    print("the telephone while ringing:", ringing, "| after answering:", talking, flush=True)
+    return {"elapsed_seconds": round(ended - started, 1), "kept_seconds": story["ms"] / 1000, "bytes_written_during_call": grew, "marks": marks,
+            "call_was_answered": "mCallState=2" in talking}
 
 
 def main():
@@ -236,6 +248,9 @@ def main():
     # The emulator hears silence, which encodes to very little: any steady growth counts.
     if "killed" in results and results["killed"]["grew_with_screen_off_bytes"] < 3000:
         failed.append("recording stopped with the screen off")
+    call_ = results.get("call")
+    if call_ and call_["call_was_answered"] and not call_["marks"]:
+        failed.append("a call was answered and the app did not notice it")
     if failed:
         sys.exit("; ".join(failed))
 
