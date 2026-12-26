@@ -56,7 +56,8 @@ class RealPhoneTest {
         }
 
         val zip = File(out, "copy.zip")
-        assertEquals(2, Give.zip(context, Uri.fromFile(zip)))
+        vault.change { c -> c.with(c.story("yes")!!.copy(agreed = true)) }
+        assertEquals(Give.Copied(2, 0), Give.zip(context, Uri.fromFile(zip)))
         val opened = Give.fromZip(context, zip.inputStream())
         assertEquals(2, opened.collection.stories.size)
         assertTrue(opened.damaged.isEmpty())
@@ -103,7 +104,7 @@ class RealPhoneTest {
         SystemClock.sleep(ms)
         instrumentation.runOnMainSync {
             RecordService.stop(context)
-            Tape.stop(context) { result = it; done = true }
+            Tape.stop(context) { story, _ -> result = story; done = true }
         }
         val until = SystemClock.uptimeMillis() + 30_000
         while (!done && SystemClock.uptimeMillis() < until) SystemClock.sleep(100)

@@ -45,5 +45,15 @@ class RecordService : Service() {
         private const val CHANNEL = "recording"
         fun start(c: Context) { c.startForegroundService(Intent(c, RecordService::class.java)) }
         fun stop(c: Context) { c.stopService(Intent(c, RecordService::class.java)) }
+
+        /** A line that stays in the bar until it is touched: for a story that ended while nobody was looking. */
+        fun say(c: Context, text: String) {
+            val manager = c.getSystemService(NotificationManager::class.java)
+            manager.createNotificationChannel(NotificationChannel(CHANNEL, Store.words(c).recording, NotificationManager.IMPORTANCE_LOW))
+            val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
+            val icon = c.resources.getIdentifier("note", "drawable", c.packageName).takeIf { it != 0 } ?: android.R.drawable.ic_btn_speak_now
+            manager.notify(2, Notification.Builder(c, CHANNEL).setContentText(text).setStyle(Notification.BigTextStyle().bigText(text))
+                .setSmallIcon(icon).setContentIntent(open).setAutoCancel(true).build())
+        }
     }
 }

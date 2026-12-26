@@ -55,7 +55,7 @@ private fun slug(c: Quilt, id: String): String {
 fun audioName(c: Quilt, s: Story): String =
     if (s.consent) "audio/000-${slug(c, s.person)}-${s.id.take(8)}.m4a" else "audio/%03d-%s.m4a".format(java.util.Locale.ROOT, s.number, slug(c, s.person))
 
-class Written(val stories: Int, val sums: Map<String, String>, val missing: List<Story>)
+class Written(val stories: Int, val sums: Map<String, String>, val missing: List<Story>, val ids: List<String>)
 
 /**
  * Writes one folder that needs no app: a page, ordinary sound files and pictures, the same for a computer, and the
@@ -65,7 +65,7 @@ fun export(vault: Vault, all: Quilt, fonts: PageFonts, out: Sink, extra: Map<Str
     val kept = all.forCopies()
     val missing = kept.stories.filter { !vault.audio(it).isFile }
     // A story whose sound is gone is not promised to anybody.
-    val c = kept.copy(stories = kept.stories - missing.toSet())
+    val c = kept.copy(stories = (kept.stories - missing.toSet()).map { it.copy(agreed = true) })
     val sums = sortedMapOf<String, String>()
     fun put(path: String, body: (OutputStream) -> Unit) = out.write(path) { raw ->
         val h = Hashing(raw)
@@ -81,12 +81,24 @@ fun export(vault: Vault, all: Quilt, fonts: PageFonts, out: Sink, extra: Map<Str
     put("README.txt") { it.write(readme(c).toByteArray()) }
     for ((path, body) in extra) put(path, body)
     out.write("SHA256SUMS.txt") { to -> to.write(sums.entries.joinToString("") { "${it.value}  ${it.key}\n" }.toByteArray()) }
-    return Written(c.stories.size, sums, missing)
+    return Written(c.stories.size, sums, missing, c.stories.map { it.id })
 }
 
 /** Reads every file of a written copy back. The paths that are missing or different are returned. */
 fun readBack(sums: Map<String, String>, open: (String) -> InputStream?): List<String> =
     sums.filter { (path, sum) -> runCatching { open(path)?.use(::sha256) }.getOrNull() != sum }.keys.toList()
+
+/** The same for a zip, read straight through, so that checking it needs no room on the phone. */
+fun readBackZip(sums: Map<String, String>, input: InputStream): List<String> {
+    val found = HashMap<String, String>()
+    ZipInputStream(input).use { zip ->
+        while (true) {
+            val e = zip.nextEntry ?: break
+            if (e.name in sums) found[e.name] = sha256(zip)
+        }
+    }
+    return sums.filter { (path, sum) -> found[path] != sum }.keys.toList()
+}
 
 class BadCopy(message: String) : Exception(message)
 
@@ -155,15 +167,15 @@ fun open(dir: File): Opened {
     val damaged = c.stories.filter { !whole(audioName(c, it)) }
     val photos = c.photos().filter { whole("photos/$it") }.toSet()
     val good = c.copy(
-        stories = (c.stories - damaged.toSet()).map { s -> s.copy(photo = s.photo?.takeIf { it in photos }, private = false, out = 0) },
+        stories = (c.stories - damaged.toSet()).map { s -> s.copy(photo = s.photo?.takeIf { it in photos }, private = false, out = 0, why = "", agreed = true) },
         people = c.people.map { p -> p.copy(photo = p.photo?.takeIf { it in photos }) },
     )
     return Opened(good, dir, damaged)
 }
 
 /** Files first, then the words about them: cut off half way, nothing is promised that is not there. */
-fun join(vault: Vault, theirs: Opened): Join.Report {
-    val report = Join.into(vault.load(), theirs.collection)
+fun join(vault: Vault, theirs: Opened, now: Long = System.currentTimeMillis()): Join.Report = synchronized(vault) {
+    val report = Join.into(vault.load(), theirs.collection, now = now)
     fun take(from: File, to: File) {
         if (to.isFile && to.length() > 0) return
         val part = File(to.path + ".part")
@@ -173,5 +185,5 @@ fun join(vault: Vault, theirs: Opened): Join.Report {
     for (s in theirs.collection.stories) if (report.collection.story(s.id) != null) take(theirs.audio(s), vault.audio(s))
     for (p in theirs.collection.photos()) if (p in report.collection.photos()) take(theirs.photo(p), vault.photo(p))
     vault.save(report.collection)
-    return report
+    report
 }

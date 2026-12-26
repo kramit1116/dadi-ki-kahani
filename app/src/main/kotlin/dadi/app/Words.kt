@@ -40,6 +40,20 @@ class Words(val hi: Boolean) {
     val faint get() = p("आवाज़ धीमी आई है। फ़ोन थोड़ा पास, किसी नरम चीज़ पर रखिए।", "The voice is faint. Put the phone a little nearer, on something soft.")
     val mayWeKeep get() = p("जो अभी कहा, क्या हम रख लें?", "May we keep what you just said?")
 
+    fun needsYes(name: String, n: Int) = p("$name से अभी ‘हाँ’ नहीं मिली, इसलिए उनकी " + (if (n == 1) "1 कहानी किसी प्रति में नहीं जाती।" else "$n कहानियाँ किसी प्रति में नहीं जातीं।"), "$name has not said yes, so their ${if (n == 1) "story goes" else "$n stories go"} into no copy.")
+    fun askThem(name: String) = p("$name से पूछिए", "Ask $name")
+    fun whoseStays(n: Int) = p("$n कहानी किसकी है, बताया नहीं गया। तब तक वह प्रति में नहीं जाती।", "${if (n == 1) "1 story has" else "$n stories have"} nobody's name yet, and ${if (n == 1) "goes" else "go"} into no copy until then.")
+    val staysNoYes get() = p("हाँ नहीं मिली है, इसलिए यह कहानी प्रति में नहीं जाती।", "There is no yes yet, so this story goes into no copy.")
+    val askingAway get() = p("पूछने वाली कहानी निकाली हुई है। जब तक वह वापस न आए या दोबारा न पूछें, इनकी कोई कहानी प्रति में नहीं जाएगी।", "The asking is taken out. Until it is brought back, or you ask again, none of their stories go into a copy.")
+    val hearAsking get() = p("पूछने वाली बात सुनें", "Hear the asking")
+    val askAgain get() = p("दोबारा पूछें", "Ask again")
+    fun takenBy(who: String) = if (who == "-") p("किसी की जोड़ी हुई प्रति में यह निकाली गई थी।", "A copy you joined had taken this out.") else p("$who की प्रति में यह निकाली गई थी।", "The copy from $who had taken this out.")
+    val theyTookOut get() = p("उस प्रति में ये निकाल दी गई हैं। आपके फ़ोन में ये ‘निकाली हुई कहानियाँ’ में सात दिन रहेंगी:", "That copy had taken these out. Here they will wait seven days under ‘Stories taken out’:")
+    fun leftOut(n: Int) = p("$n कहानी की आवाज़ नहीं मिली। वह प्रति में नहीं है।", "The sound of ${if (n == 1) "1 story" else "$n stories"} is missing. It is not in the copy.")
+    val cutting get() = p("एक कहानी बीच में कट गई थी। उसे सहेज रहे हैं…", "One story was cut off. Keeping it…")
+    fun noRoomToFinish(mb: Long) = p("कहानी सुरक्षित है, पर उसे पूरा करने की जगह नहीं है। लगभग $mb MB जगह खाली कीजिए और ऐप दोबारा खोलिए।", "The story is safe, but there is no room to finish it. Free about $mb MB and open the app again.")
+    val notFinished get() = p("कहानी सुरक्षित है, पर अभी पूरी नहीं हो पाई। ऐप को बंद करके दोबारा खोलिए।", "The story is safe, but could not be finished yet. Close the app and open it again.")
+
     // A question
     fun forPerson(name: String) = p("$name के लिए", "For $name")
     val beginRecording get() = p("रिकॉर्ड करें", "Record")

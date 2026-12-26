@@ -11,6 +11,7 @@ import dadi.core.ZipSink
 import dadi.core.export
 import dadi.core.open
 import dadi.core.readBack
+import dadi.core.readBackZip
 import dadi.core.unzip
 import java.io.File
 import java.io.InputStream
@@ -30,24 +31,19 @@ object Give {
 
     private fun write(c: Context, sink: Sink) = export(Store.vault(c), Store.vault(c).load(), Store.fonts(c), sink, extra(c))
 
-    /** The number of stories, or null when what was written is not what was meant. */
-    fun zip(c: Context, uri: Uri): Int? {
-        val kept = Store.vault(c).load().forCopies().stories.map { it.id }
+    /** What a copy holds, and how many stories had no sound and so are not in it. */
+    data class Copied(val stories: Int, val missing: Int)
+
+    /** Null when what was written is not what was meant. */
+    fun zip(c: Context, uri: Uri): Copied? {
         val written = c.contentResolver.openOutputStream(uri, "wt")!!.use { out -> ZipSink(out).use { write(c, it) } }
-        val check = File(c.cacheDir, "check").apply { deleteRecursively(); mkdirs() }
-        try {
-            c.contentResolver.openInputStream(uri)!!.use { unzip(it, check, LIMIT) }
-            if (readBack(written.sums) { File(check, it).takeIf(File::isFile)?.inputStream() }.isNotEmpty()) return null
-        } finally {
-            check.deleteRecursively()
-        }
-        Store.gave(c, kept)
-        return written.stories
+        if (c.contentResolver.openInputStream(uri)!!.use { readBackZip(written.sums, it) }.isNotEmpty()) return null
+        Store.gave(c, written.ids)
+        return Copied(written.stories, written.missing.size)
     }
 
     /** Into a new folder inside the one the family chose. */
-    fun folder(c: Context, tree: Uri, name: String): Int? {
-        val kept = Store.vault(c).load().forCopies().stories.map { it.id }
+    fun folder(c: Context, tree: Uri, name: String): Copied? {
         val resolver = c.contentResolver
         val root = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
         fun create(parent: Uri, display: String, mime: String) = DocumentsContract.createDocument(resolver, parent, mime, display) ?: error("cannot make $display")
@@ -63,8 +59,8 @@ object Give {
             made[path] = uri
         }
         if (readBack(written.sums) { made[it]?.let(resolver::openInputStream) }.isNotEmpty()) return null
-        Store.gave(c, kept)
-        return written.stories
+        Store.gave(c, written.ids)
+        return Copied(written.stories, written.missing.size)
     }
 
     private const val LIMIT = 8L * 1024 * 1024 * 1024

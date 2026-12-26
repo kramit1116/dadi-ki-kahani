@@ -46,7 +46,17 @@ data class Story(
     /** The one the tree plays for this person. */
     val chosen: Boolean = false,
     val changed: Long = 0,
+    /**
+     * On the asking: the family has answered "they said yes". Recording the question is not an answer.
+     * On any other story: it arrived in a copy, and only stories with a yes are put into one.
+     */
+    val agreed: Boolean = false,
+    /** In the drawer because a joined copy had taken it out: whose copy, or "-". */
+    val why: String = "",
 )
+
+/** Why a story stays on this phone. */
+enum class Held { OUT, NOBODY, NO_YES, PRIVATE }
 
 /** `removed` keeps the number of a story that was taken out, and nothing else about it, so that no old copy brings it back. */
 data class Quilt(
@@ -59,7 +69,10 @@ data class Quilt(
 ) {
     fun person(id: String) = people.firstOrNull { it.id == id }
     fun story(id: String) = stories.firstOrNull { it.id == id }
-    fun consentOf(person: String) = stories.firstOrNull { it.person == person && it.consent && it.out == 0L }
+    /** The asking to which they said yes. Only this opens the questions. */
+    fun consentOf(person: String) = stories.firstOrNull { it.person == person && it.consent && it.agreed && it.out == 0L }
+    /** An asking that was recorded and never answered. */
+    fun unanswered(person: String) = stories.filter { it.person == person && it.consent && !it.agreed && it.out == 0L }.maxByOrNull { it.told }
     fun nextNumber(): Int = maxOf(stories.maxOfOrNull { it.number } ?: 0, removed.values.maxOrNull() ?: 0) + 1
 
     fun with(story: Story) = copy(stories = stories.filter { it.id != story.id } + story)
@@ -72,7 +85,21 @@ data class Quilt(
     }
 
     /** What goes into a copy. */
-    fun forCopies(): Quilt = copy(stories = stories.filter { !it.private && it.out == 0L && it.person != NOBODY })
+    fun forCopies(): Quilt {
+        val yes = stories.filter { it.consent && it.agreed && it.out == 0L }.map { it.person }.toSet()
+        return copy(stories = stories.filter { held(it, yes) == null })
+    }
+
+    /** Null when the story may go into a copy. */
+    fun held(s: Story): Held? = held(s, listOfNotNull(consentOf(s.person)?.person).toSet())
+
+    private fun held(s: Story, yes: Set<String>): Held? = when {
+        s.out != 0L -> Held.OUT
+        s.person == NOBODY -> Held.NOBODY
+        !s.agreed && (s.consent || s.person !in yes) -> Held.NO_YES
+        s.private -> Held.PRIVATE
+        else -> null
+    }
 
     /** The story that speaks for a person in the tree: the chosen one, else the asking, else the first they told. */
     fun voiceOf(person: String): Story? {
@@ -107,7 +134,7 @@ fun Person.json() = map(
 fun Story.json() = map(
     "id" to id, "number" to number, "person" to person, "consent" to consent, "question" to questionId, "hi" to questionHi, "en" to questionEn,
     "told" to told, "ms" to ms, "words" to words, "also" to also, "marks" to marks.map { map("ms" to it.ms, "label" to it.label).apply { putIfAbsent("ms", 0L) } },
-    "photo" to photo, "private" to private, "out" to out, "was" to was, "chosen" to chosen, "changed" to changed, "stitches" to stitches,
+    "photo" to photo, "private" to private, "out" to out, "was" to was, "chosen" to chosen, "changed" to changed, "agreed" to agreed, "why" to why, "stitches" to stitches,
 )
 
 fun Quilt.json(): String = Json.write(
@@ -147,7 +174,7 @@ fun readCollection(text: String): Quilt {
             id(s.text("id")), s.int("number") ?: 0, id(s.text("person")), s["consent"] == true, s.text("question"), s.text("hi"), s.text("en"),
             s.text("told"), s.long("ms"), s.text("stitches"), s.text("words"), s.texts("also"),
             s.objects("marks").map { Mark(it.long("ms").coerceAtLeast(0), it.text("label")) }, photo(s),
-            s["private"] == true, s.long("out"), s.text("was"), s["chosen"] == true, s.long("changed"),
+            s["private"] == true, s.long("out"), s.text("was"), s["chosen"] == true, s.long("changed"), s["agreed"] == true, s.text("why"),
         ).also { if (it.number < 0 || it.number > 100_000 || (it.number == 0) != it.consent) throw Json.Bad("bad number") }
     }
     if (people.map { it.id }.toSet().size != people.size || stories.map { it.id }.toSet().size != stories.size) throw Json.Bad("an id twice")

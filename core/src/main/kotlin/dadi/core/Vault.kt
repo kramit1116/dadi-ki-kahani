@@ -70,10 +70,14 @@ class Vault(val dir: File) {
 
     /**
      * Turns what was written while recording into a story, after an ordinary end and after a dead battery alike.
-     * Returns null if not one frame of sound was saved. Safe to run again if it is cut off itself.
+     * Returns null if not one frame of sound was saved. Safe to run again if it is cut off itself; throws, and keeps
+     * everything, when it cannot be done now. It can take long, so it holds up nobody who only reads the list.
      */
-    @Synchronized
-    fun finish(id: String): Story? {
+    fun finish(id: String): Story? = synchronized(finishing) { finishNow(id) }
+
+    private val finishing = Any()
+
+    private fun finishNow(id: String): Story? {
         val aac = File(rec, "$id.aac")
         val meta = File(rec, "$id.meta")
         val had = load().story(id)
@@ -83,7 +87,7 @@ class Vault(val dir: File) {
             ?: Story(id = id, number = 1, person = NOBODY)
         if (!aac.exists() || aac.length() == 0L) { discard(id); return null }
         val part = File(audio, "$id.part")
-        val frames = RandomAccessFile(aac, "r").use { raf ->
+        val frames = try { RandomAccessFile(aac, "r").use { raf ->
             val bytes = raf.channel.map(FileChannel.MapMode.READ_ONLY, 0, raf.length())
             val adts = scan(bytes)
             if (adts.frames.isNotEmpty()) {
@@ -91,6 +95,10 @@ class Vault(val dir: File) {
                 check(sameSound(part, bytes, adts)) { "the finished file does not read back" }
             }
             adts.frames.size
+        } } catch (e: Exception) {
+            // Half a file only takes the room that is needed to try again.
+            part.delete()
+            throw e
         }
         if (frames == 0) { discard(id); return null }
         check(part.renameTo(File(audio, "$id.m4a"))) { "cannot keep the recording" }
@@ -107,6 +115,16 @@ class Vault(val dir: File) {
         }
         discard(id)
         return story
+    }
+
+    /** How much sound is waiting to be finished; finishing needs about as much room again. */
+    fun unfinishedBytes(id: String) = File(rec, "$id.aac").length()
+
+    /** Sound left behind when the app died between writing a removal down and deleting the file. */
+    @Synchronized
+    fun tidy() {
+        val c = load()
+        for (id in c.removed.keys) if (c.story(id) == null) File(audio, "$id.m4a").delete()
     }
 
     private fun sameSound(m4a: File, aac: java.nio.ByteBuffer, adts: Adts): Boolean {

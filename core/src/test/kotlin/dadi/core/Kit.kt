@@ -19,7 +19,10 @@ fun Vault.tell(person: String, id: String = newId(), consent: Boolean = false, q
     val rec = record(Story(id = id, number = 0, person = person, consent = consent, questionHi = q, questionEn = q, told = told))
     frames(count, seed).forEachIndexed { i, f -> rec.frame(f); if (i % 5 == 0) rec.stitch(100 + i % 100) }
     rec.close()
-    return finish(id)!!
+    val story = finish(id)!!
+    // The family's answer to the asking.
+    if (consent) change { c -> c.with(c.story(id)!!.copy(agreed = true)) }
+    return load().story(story.id)!!
 }
 
 fun family(vault: Vault, name: String, id: String, stories: Int): Quilt {

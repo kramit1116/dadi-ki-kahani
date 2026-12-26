@@ -29,6 +29,9 @@ object Store {
     fun given(c: Context): Set<String> = prefs(c).getStringSet("given", emptySet())!!.toSet()
     fun gave(c: Context, ids: kotlin.collections.Collection<String>) = prefs(c).edit().putStringSet("given", given(c) + ids).apply()
 
-    /** Seconds of recording there is room for: the sound, and as much again while it is being finished. */
-    fun roomSeconds(c: Context): Long = maxOf(0, room(c) - 30_000_000L) / 27_000L
+    /**
+     * Seconds of recording there is still room for. Finishing writes a second copy of the whole story, so what
+     * has been recorded already (`recordedMs`) needs its room again, on top of twice the seconds still to come.
+     */
+    fun roomSeconds(c: Context, recordedMs: Long = 0): Long = maxOf(0, room(c) - 30_000_000L - recordedMs * 13) / 27_000L
 }

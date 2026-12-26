@@ -12,10 +12,13 @@ import kotlin.math.ceil
  * A voice as running stitch, eight to a second. What has been sewn is in the speaker's thread and what is still to
  * come is in chalk. Touch a stitch to hear from there. While recording, only the newest rows are shown.
  */
-class ThreadView(context: Context, private val dye: Int, private val ground: Int = Look.CHALK) : View(context) {
+class ThreadView(context: Context, private val dye: Int, private val ground: Int = Look.CHALK, private val maxRows: Int = 0) : View(context) {
     var levels: ByteArray = ByteArray(0)
-        set(v) { val rows = rows(); field = v; heights = Stitches.heights(v); if (rows() != rows) requestLayout(); invalidate() }
+        set(v) { val rows = rows(); field = v; all = Stitches.heights(v); fit(); if (rows() != rows) requestLayout(); invalidate() }
+    private var all = FloatArray(0)
+    /** What is drawn: everything, or for a long story as much as fits in `maxRows`. */
     private var heights = FloatArray(0)
+    private fun fit() { heights = if (maxRows > 0) Stitches.fit(all, per * maxRows) else all }
     /** 0 to 1. */
     var sewn = 1f
         set(v) { field = v; invalidate() }
@@ -28,13 +31,14 @@ class ThreadView(context: Context, private val dye: Int, private val ground: Int
 
     private var per = 48
     private fun rows(): Int {
-        val all = maxOf(1, ceil(levels.size / per.toFloat()).toInt())
-        return if (keepRows > 0) keepRows else all
+        val rows = maxOf(1, ceil(heights.size / per.toFloat()).toInt())
+        return if (keepRows > 0) keepRows else rows
     }
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
         val w = MeasureSpec.getSize(widthSpec)
         per = maxOf(8, (w / step).toInt())
+        fit()
         setMeasuredDimension(w, (rows() * rowHeight).toInt())
     }
 

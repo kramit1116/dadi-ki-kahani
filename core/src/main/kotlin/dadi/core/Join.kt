@@ -5,9 +5,10 @@ package dadi.core
  * in; only the numbers do, because the ones already on this phone never change.
  */
 object Join {
-    data class Report(val collection: Quilt, val stories: Int, val fresh: Int, val people: Int)
+    /** `takenOut` are stories of this phone that their copy had taken out: they wait in the drawer here. */
+    data class Report(val collection: Quilt, val stories: Int, val fresh: Int, val people: Int, val takenOut: List<Story> = emptyList())
 
-    fun into(mine: Quilt, theirs: Quilt, from: String = theirs.name): Report {
+    fun into(mine: Quilt, theirs: Quilt, from: String = theirs.name, now: Long = System.currentTimeMillis()): Report {
         val same = LinkedHashMap<String, String>()
         for ((k, v) in (mine.same.entries + theirs.same.entries)) same[k] = same[k]?.let { minOf(it, v) } ?: v
         fun stands(id: String): String {
@@ -19,9 +20,9 @@ object Join {
 
         val removed = LinkedHashMap<String, Int>()
         removed.putAll(mine.removed)
-        // A number that is only theirs means nothing here, but the story must stay out.
-        for ((id, n) in theirs.removed) removed.putIfAbsent(id, if (mine.story(id) != null) mine.story(id)!!.number else 0)
-        for (id in theirs.removed.keys) mine.story(id)?.let { removed[id] = it.number }
+        // A number that is only theirs means nothing here, but the story must stay out. A story that is on
+        // this phone is never destroyed by somebody else's copy: it goes into the drawer, where it can be seen.
+        for (id in theirs.removed.keys) if (mine.story(id) == null) removed.putIfAbsent(id, 0)
 
         val people = LinkedHashMap<String, Person>()
         for (p in mine.people + theirs.people) {
@@ -33,7 +34,15 @@ object Join {
         }
 
         val stories = LinkedHashMap<String, Story>()
-        for (s in mine.stories) if (s.id !in removed) stories[s.id] = s.copy(person = stands(s.person))
+        val takenOut = ArrayList<Story>()
+        for (s in mine.stories) {
+            var kept = s.copy(person = stands(s.person))
+            if (s.id in theirs.removed && s.out == 0L) {
+                kept = kept.copy(out = now, why = from.ifBlank { "-" })
+                takenOut.add(kept)
+            }
+            stories[s.id] = kept
+        }
         val taken = HashSet<Int>().apply { addAll(stories.values.map { it.number }); addAll(removed.values) }
         var fresh = 0
         for (s in theirs.stories.sortedWith(compareBy({ it.told }, { it.number }, { it.id }))) {
@@ -55,7 +64,7 @@ object Join {
             stories[s.id] = t.copy(number = number, was = was)
         }
         val joined = Quilt(mine.name.ifEmpty { theirs.name }, people.values.toList(), stories.values.toList(), removed, same)
-        return Report(joined, theirs.stories.count { it.id !in removed }, fresh, people.size - mine.people.size)
+        return Report(joined, theirs.stories.count { it.id !in removed }, fresh, people.size - mine.people.size, takenOut)
     }
 
     private fun person(a: Person, b: Person): Person {
@@ -70,7 +79,7 @@ object Join {
 
     /** For words changed on both sides the later one stands and the other is kept beside it. */
     private fun story(a: Story, b: Story): Story {
-        fun key(s: Story) = Json.write(s.copy(number = 0, was = "", also = emptyList(), marks = emptyList(), private = false, out = 0).json())
+        fun key(s: Story) = Json.write(s.copy(number = 0, was = "", also = emptyList(), marks = emptyList(), private = false, out = 0, agreed = false, why = "").json())
         val (win, lose) = if (compareValuesBy(a, b, { it.changed }, ::key) >= 0) a to b else b to a
         val words = win.words
         return win.copy(
@@ -79,7 +88,9 @@ object Join {
             marks = (a.marks + b.marks).distinct().sortedWith(compareBy({ it.ms }, { it.label })),
             photo = win.photo ?: lose.photo,
             // Keeping it to oneself, and wanting it gone, are this phone's wishes.
-            private = a.private, out = a.out,
+            private = a.private, out = a.out, why = a.why,
+            // A yes to the asking holds wherever it was given; for the rest this phone decides.
+            agreed = a.agreed || (a.consent && b.agreed),
         )
     }
 

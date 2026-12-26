@@ -27,6 +27,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import dadi.core.BadCopy
 import dadi.core.Branch
+import dadi.core.Held
 import dadi.core.Join
 import dadi.core.NOBODY
 import dadi.core.Opened
@@ -62,7 +63,6 @@ class MainActivity : Activity() {
     var player: Player = PhonePlayer()
     private var playingId: String? = null
     private var notice: String? = null
-    private var recovered: List<String> = emptyList()
     private val skipped = HashSet<String>()
     private var chosen: Question? = null
     private var own: String? = null
@@ -81,13 +81,16 @@ class MainActivity : Activity() {
         words = Store.words(this)
         if (vault.repair()) notice = words.repaired
         vault.sweep(Store.now())
-        recovered = Tape.recover(this).map { it.id }
+        vault.tidy()
+        Tape.recovered = { if (!isDestroyed && page == "home") render() }
+        Tape.recover(this)
         page = state?.getString("page") ?: "home"
         arg = state?.getString("arg") ?: ""
         state?.getStringArrayList("behind")?.forEach { behind.add(it.substringBefore('|') to it.substringAfter('|')) }
         state?.getBundle("draft")?.let { draft = personOf(it) }
         draftAfter = state?.getString("after") ?: ""
         own = state?.getString("own")
+        photoFor = state?.getString("photoFor") ?: ""
         chosen = state?.getString("chosen")?.let { Store.questions()[it] }
         if (Tape.on) { page = "record"; arg = Tape.story!!.id }
         else if (page == "record" || page == "join") page = "home"
@@ -102,6 +105,7 @@ class MainActivity : Activity() {
         out.putStringArrayList("behind", ArrayList(behind.map { "${it.first}|${it.second}" }))
         draft?.let { out.putBundle("draft", bundle(it)) }
         own?.let { out.putString("own", it) }
+        out.putString("photoFor", photoFor)
         chosen?.let { out.putString("chosen", it.id) }
     }
 
@@ -109,6 +113,14 @@ class MainActivity : Activity() {
         ticker?.let(handler::removeCallbacks)
         player.stop()
         super.onDestroy()
+    }
+
+    /** An app that stays open for a week still has to let go of what was taken out. */
+    override fun onStart() {
+        super.onStart()
+        val before = quilt.stories.size
+        vault.sweep(Store.now())
+        if (drawn.isNotEmpty() && quilt.stories.size != before) render()
     }
 
     override fun onStop() {
@@ -149,7 +161,7 @@ class MainActivity : Activity() {
 
     fun render() {
         ticker?.let(handler::removeCallbacks); ticker = null
-        if (page != "story" && page != "tree") { player.stop(); playingId = null }
+        if (page != "story" && page != "tree" && page != "agreed") { player.stop(); playingId = null }
         // Words half written are kept before the screen is drawn again.
         typed?.invoke(); typed = null
         val body = column()
@@ -170,7 +182,7 @@ class MainActivity : Activity() {
             "join" -> joinPage(body)
             else -> homePage(body)
         }
-        if (page != "home" && page != "record" && page != "agreed" && page != "after") {
+        if (page != "home" && page != "record" && page != "after") {
             body.addView(button(words.back, plain = true) { goBack() }.tagged("back").top(20))
         }
         body.setPadding(dp(20), dp(20), dp(20), dp(40))
@@ -224,13 +236,21 @@ class MainActivity : Activity() {
         body.title(words.appName, sp = 34)
 
         notice?.let { body.line(it, 19, Look.MADDER); notice = null }
-        if (recovered.isNotEmpty()) {
+        if (Tape.recovering) body.line(words.cutting, 21, Look.WORDS, 16)
+        Tape.unfinishedNote(this)?.let { body.line(it, 21, Look.MADDER, 16) }
+        Tape.cutOff.lastOrNull { q.story(it) != null }?.let { id ->
             body.line(words.cutOff, 21, Look.WORDS, 16)
-            val id = recovered.last()
-            body.act(words.hearIt, "hear-cut") { recovered = emptyList(); go("story", id) }
+            body.act(words.hearIt, "hear-cut") { Tape.cutOff.clear(); go("story", id) }
         }
         val stories = q.stories.filter { it.out == 0L }
-        val alone = stories.count { it.id !in Store.given(this) && !it.private }
+        // What could go into a copy and has not, and what cannot go, and why.
+        val alone = stories.count { it.id !in Store.given(this) && q.held(it) == null }
+        for ((person, held) in stories.filter { q.held(it) == Held.NO_YES }.groupBy { it.person }) {
+            val name = q.person(person)?.name ?: continue
+            body.line(words.needsYes(name, held.size), 19, Look.MADDER, 12)
+            body.act(words.askThem(name), "yes-$person") { askFor(person) }
+        }
+        stories.count { q.held(it) == Held.NOBODY }.takeIf { it > 0 }?.let { body.line(words.whoseStays(it), 19, Look.QUIET, 12) }
         if (alone > 0) {
             body.line(words.onlyHere(alone), 19, Look.QUIET, 12)
             body.addView(button(words.giveCopy, plain = true, sp = 19) { go("give") }.tagged("give-copy"))
@@ -293,7 +313,15 @@ class MainActivity : Activity() {
 
     private fun sitWith(person: String) {
         skipped.clear(); chosen = null; own = null
-        if (quilt.consentOf(person) == null) go("ask", person) else go("question", person)
+        if (quilt.consentOf(person) == null) askFor(person) else go("question", person)
+    }
+
+    /** An asking already recorded waits for its answer; otherwise ask. */
+    private fun askFor(person: String, instead: Boolean = false) {
+        val waiting = quilt.unanswered(person)
+        val to = if (waiting != null) "agreed" else "ask"
+        val about = waiting?.id ?: person
+        if (instead) show(to, about) else go(to, about)
     }
 
     // ---- A person ----
@@ -402,11 +430,22 @@ class MainActivity : Activity() {
 
     private fun agreedPage(body: LinearLayout) {
         val s = quilt.story(arg) ?: return home()
+        val name = quilt.person(s.person)?.name.orEmpty()
         body.title(words.didTheyAgree)
+        if (name.isNotEmpty()) body.line(words.forPerson(name))
         val levels = dadi.core.Stitches.decode(s.stitches)
         if (levels.isNotEmpty() && levels.maxOf { it.toInt() and 0xff } < 110) body.line(words.faint, 21, Look.MADDER, 16)
         body.line("${clock(s.ms)}", 19)
+        if (playingId != s.id) { player.stop(); playingId = null }
+        body.act(if (playingId == s.id) words.pause else words.hearAsking, "hear-asking") {
+            if (playingId == s.id) { player.stop(); playingId = null; render() } else {
+                playingId = s.id
+                player.play(vault.audio(s), 0) { playingId = null; if (page == "agreed" && !isDestroyed) render() }
+                render()
+            }
+        }
         body.big(words.saidYes, "said-yes") {
+            edit(s.id, false) { it.copy(agreed = true) }
             if (quilt.stories.any { it.person == s.person && !it.consent }) { notice = words.kept; home() } else { behind.clear(); behind.add("home" to ""); show("question", s.person) }
         }
         body.act(words.saidNo, "said-no", colour = Look.MADDER) {
@@ -414,6 +453,7 @@ class MainActivity : Activity() {
             for (x in quilt.stories.filter { it.person == s.person }) vault.remove(x.id)
             notice = words.allRight; home()
         }
+        body.act(words.askAgain, "ask-again", gap = 28) { vault.remove(s.id); show("ask", s.person) }
     }
 
     // ---- A question ----
@@ -474,6 +514,7 @@ class MainActivity : Activity() {
             return
         }
         if (Store.roomSeconds(this) < 60) { toast(words.noRoom); return }
+        confirming = false
         player.stop()
         if (!Tape.start(this, story)) { toast(words.micBusy); return }
         RecordService.start(this)
@@ -514,7 +555,7 @@ class MainActivity : Activity() {
         body.addView(thread.top(24))
         val time = text(clock(Tape.ms), 22, Look.CHALK, centre = true).tagged("time")
         body.addView(time.top(8))
-        val prompt = text("", 24, Look.CHALK, centre = true).tagged("prompt").apply { minLines = 2; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
+        val prompt = text("", 24, Look.CHALK, centre = true).tagged("prompt").apply { minLines = 2 }
         body.addView(prompt.top(8))
         if (confirming) {
             body.big(words.yesDone, "yes-done") { stopRecording() }
@@ -526,7 +567,7 @@ class MainActivity : Activity() {
         var asked = 0
         ticker = object : Runnable {
             override fun run() {
-                if (Tape.stopped != null || !Tape.on || Store.roomSeconds(this@MainActivity) < 60) {
+                if (Tape.stopped != null || !Tape.on || Store.roomSeconds(this@MainActivity, Tape.ms) < 60) {
                     val why = Tape.stopped
                     if (Tape.on) { notice = if (why == "mic") words.endedMic else words.endedFull; stopRecording(forced = true) }
                     return
@@ -534,7 +575,9 @@ class MainActivity : Activity() {
                 val levels = Tape.levels()
                 if (levels.size != thread.levels.size) thread.levels = levels
                 time.say(clock(Tape.ms))
-                val room = Store.roomSeconds(this@MainActivity)
+                val room = Store.roomSeconds(this@MainActivity, Tape.ms)
+                // The line for a long silence makes no sound: a screen reader would speak into her silence.
+                prompt.accessibilityLiveRegion = if (Tape.interrupted || room < 300) View.ACCESSIBILITY_LIVE_REGION_POLITE else View.ACCESSIBILITY_LIVE_REGION_NONE
                 prompt.say(when {
                     Tape.interrupted -> words.pausedForCall
                     room < 300 -> words.room(room / 60)
@@ -572,9 +615,11 @@ class MainActivity : Activity() {
         val body = column(text(words.saving, 28).heading()).apply { setPadding(dp(20), dp(60), dp(20), dp(20)) }
         setContentView(ScrollView(this).apply { background = Look.cloth(context, Look.SHEET); addView(body) })
         RecordService.stop(this)
-        Tape.stop(this) { story ->
+        Tape.stop(this) { story, safe ->
             if (isDestroyed) return@stop
             when {
+                // The home page says why, for as long as it is so.
+                !safe -> home()
                 story == null -> { notice = words.nothingHeard; home() }
                 story.person == NOBODY -> show("who", story.id)
                 story.consent -> show("agreed", story.id)
@@ -591,7 +636,7 @@ class MainActivity : Activity() {
         body.title(words.kept)
         body.line(words.story(s.number) + " · " + clock(s.ms), 21)
         if (p.let { quilt.consentOf(it.id) } == null) {
-            body.big(words.askTitle, "ask-now") { show("ask", p.id) }
+            body.big(words.askTitle, "ask-now") { askFor(p.id, instead = true) }
         } else {
             Store.questions()[s.questionId]?.let {
                 body.line(words.nextAsk, 19, gap = 24)
@@ -616,7 +661,7 @@ class MainActivity : Activity() {
     private fun assign(story: String, person: String) {
         change { q -> q.story(story)?.let { q.with(it.copy(person = person, changed = Store.now())) } ?: q }
         behind.clear(); behind.add("home" to "")
-        if (quilt.consentOf(person) == null) show("ask", person) else { notice = words.kept; home() }
+        if (quilt.consentOf(person) == null) askFor(person, instead = true) else { notice = words.kept; home() }
     }
 
     // ---- One story ----
@@ -637,19 +682,13 @@ class MainActivity : Activity() {
         body.addView(text(if (s.consent) "0" else "${s.number}", 56, Look.DYES[dye]))
         body.title(heading(s, p?.woman), sp = 28)
         body.line(listOf(p?.name ?: words.whoWasThat, p?.language.orEmpty(), s.told, clock(s.ms), if (s.was.isEmpty()) "" else words.was(s.was)).filter { it.isNotEmpty() }.joinToString(" · "))
-        s.photo?.let { body.addView(picture(vault.photo(it), words.addPhoto).top(16)) }
-        val thread = ThreadView(this, Look.DYES[dye]).apply {
+        val thread = ThreadView(this, Look.DYES[dye], maxRows = 6).apply {
             levels = dadi.core.Stitches.decode(s.stitches)
             tag = "thread"
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         thread.onTouch = { at -> playFrom(s, (at * s.ms).toLong()) }
         val time = text("", 18, Look.QUIET).tagged("time")
-        val patch = column(thread, time).apply {
-            background = Look.cloth(context, Look.CLOTHS[dye], stitched = true, edge = Look.DYES[dye])
-            setPadding(dp(18), dp(20), dp(18), dp(14))
-        }
-        body.addView(patch.top(16))
         val playButton = button(if (player.playing) words.pause else words.play, fill = Look.DYES[dye], sp = 28) {
             when {
                 playingId != s.id -> playFrom(s, 0)
@@ -658,7 +697,17 @@ class MainActivity : Activity() {
             }
         }.tagged("play")
         playButton.minHeight = dp(88)
-        body.addView(playButton.top(12))
+        body.addView(playButton.top(16))
+        val patch = column(thread, time).apply {
+            background = Look.cloth(context, Look.CLOTHS[dye], stitched = true, edge = Look.DYES[dye])
+            setPadding(dp(18), dp(20), dp(18), dp(14))
+        }
+        body.addView(patch.top(12))
+        if (q.held(s) == Held.NO_YES) {
+            body.line(words.staysNoYes, 19, Look.MADDER, 12)
+            p?.let { body.act(words.askThem(it.name), "yes-${it.id}") { askFor(it.id) } }
+        }
+        s.photo?.let { body.addView(picture(vault.photo(it), words.addPhoto).top(16)) }
         if (playingId == s.id) body.act(words.fromStart, "from-start") { playFrom(s, 0) }
         body.act(words.markThis, "mark") {
             val at = if (playingId == s.id) player.position else 0L
@@ -699,7 +748,8 @@ class MainActivity : Activity() {
         player.stop(); playingId = null
         // Taking out the asking takes out everything said under it.
         val which = if (s.consent) quilt.stories.filter { it.person == s.person }.map { it.id } else listOf(s.id)
-        change { q -> q.copy(stories = q.stories.map { if (it.id in which) it.copy(out = Store.now()) else it }) }
+        // Without the asking, a yes that came with a copy does not stand either.
+        change { q -> q.copy(stories = q.stories.map { if (it.id in which) it.copy(out = Store.now(), why = "", agreed = it.agreed && it.consent) else it }) }
         home()
     }
 
@@ -782,8 +832,10 @@ class MainActivity : Activity() {
         for (s in q.stories.filter { it.out != 0L }.sortedBy { it.out }) {
             body.line("${if (s.consent) 0 else s.number} · ${q.person(s.person)?.name.orEmpty()} · ${heading(s, q.person(s.person)?.woman)}", 21, Look.WORDS, 20)
             val days = maxOf(1, (Vault.DRAWER - (Store.now() - s.out) + 86_399_999) / 86_400_000)
+            if (s.why.isNotEmpty()) body.line(words.takenBy(s.why), 18)
+            if (s.consent && s.agreed && q.consentOf(s.person) == null) body.line(words.askingAway, 19, Look.MADDER)
             body.line(words.goesIn(days), 18)
-            body.act(words.bringBack, "back-${s.id}") { edit(s.id) { it.copy(out = 0) } }
+            body.act(words.bringBack, "back-${s.id}") { edit(s.id) { it.copy(out = 0, why = "") } }
             body.act(words.deleteNow, "delete-${s.id}", colour = Look.MADDER) {
                 AlertDialog.Builder(this).setMessage(words.deleteNow + "?")
                     .setPositiveButton(words.deleteNow) { _, _ -> vault.remove(s.id); render() }
@@ -842,21 +894,32 @@ class MainActivity : Activity() {
         val c = applicationContext
         val bad: (Throwable) -> String = { words.notACopy }
         when (code) {
-            10 -> { named(); val name = copyName(); work({ Give.folder(c, uri, name)?.let(words::whole) ?: words.notWhole }) }
-            11 -> { named(); work({ Give.zip(c, uri)?.let(words::whole) ?: words.notWhole }) }
+            10 -> { named(); val name = copyName(); work({ said(Give.folder(c, uri, name)) }) }
+            11 -> { named(); work({ said(Give.zip(c, uri)) }) }
             12 -> work({ incoming = Give.fromZip(c, contentResolver.openInputStream(uri)!!); "" }, bad)
             13 -> work({ incoming = Give.fromFolder(c, uri); "" }, bad)
         }
     }
 
+    private fun said(copy: Give.Copied?) = when {
+        copy == null -> words.notWhole
+        copy.missing == 0 -> words.whole(copy.stories)
+        else -> words.whole(copy.stories) + "\n" + words.leftOut(copy.missing)
+    }
+
     private fun joinPage(body: LinearLayout) {
         val theirs = incoming ?: return home()
-        val report = Join.into(quilt, theirs.collection)
+        val report = Join.into(quilt, theirs.collection, now = Store.now())
         body.title(words.give)
         body.line(words.theirs(title(theirs.collection).let { if (words.hi) it.first else it.second }, report.stories, report.fresh), 24, Look.WORDS, 16)
         if (theirs.damaged.isNotEmpty()) body.line(words.damaged(theirs.damaged.size), 19, Look.MADDER)
+        if (report.takenOut.isNotEmpty()) {
+            body.line(words.theyTookOut, 19, Look.MADDER, 16)
+            val q = quilt
+            for (s in report.takenOut) body.line("${if (s.consent) 0 else s.number} · ${q.person(s.person)?.name.orEmpty()} · ${heading(s, q.person(s.person)?.woman)}", 19, Look.WORDS)
+        }
         body.big(words.joinNow, "join-now") {
-            val done = runCatching { join(vault, theirs) }.getOrNull()
+            val done = runCatching { join(vault, theirs, Store.now()) }.getOrNull()
             // What came from a copy is, by that, not only here.
             done?.let { Store.gave(this, theirs.collection.stories.map { it.id }) }
             incoming = null

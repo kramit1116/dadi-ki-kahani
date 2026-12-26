@@ -22,6 +22,24 @@ object Stitches {
         return FloatArray(all.size) { ((all[it] - floor).toFloat() / (top - floor)).coerceIn(0f, 1f).pow(1.2f) }
     }
 
+    /**
+     * At most `most` stitches, so that an hour of talk is still a patch and not a wall: each is then the middle of
+     * a few, stretched again so that talk and quiet stay apart.
+     */
+    fun fit(heights: FloatArray, most: Int): FloatArray {
+        if (heights.size <= most || most <= 0) return heights
+        val out = FloatArray(most) { i ->
+            val from = (i.toLong() * heights.size / most).toInt()
+            val to = ((i + 1L) * heights.size / most).toInt()
+            var sum = 0f
+            for (k in from until to) sum += heights[k]
+            sum / (to - from)
+        }
+        val top = out.max()
+        if (top > 0) for (i in out.indices) out[i] /= top
+        return out
+    }
+
     fun encode(levels: ByteArray): String = java.util.Base64.getEncoder().encodeToString(levels)
     fun decode(text: String): ByteArray = runCatching { java.util.Base64.getDecoder().decode(text) }.getOrDefault(ByteArray(0))
 }

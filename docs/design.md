@@ -121,7 +121,7 @@ Sita-Devi-2026-12-24/
 - **Given, then checked.** After writing, every file is read back and compared. Only then: "24 stories, all read back and whole." A folder on a card or stick (through the system's own file picker), or one zip for sending.
 - The first page always says how many stories exist *only on this phone*: "6 stories are only here." No red, no nagging, but always there. After each evening: "Give a copy to someone."
 - **Joining.** A folder or zip is opened, looked over ("Usha's collection: 12 stories, 9 new"), checked against its sums, and joined. Every story has its own lasting id; the same story is never there twice; for words changed on both sides the later one stands and the other is kept in the file as `also`. Two people who may be one ("Sita Devi 1941" and "Dadi 1941"): it asks, showing both faces.
-  Taken out stays out.
+  Taken out stays out. A story of this phone that the other copy had taken out goes into the drawer, named, and never straight to destruction: a zip that somebody else made must not be able to destroy a voice.
 - Numbers never change once given. Joined stories get the next free ones, and keep their old one as "was 3 in Usha's".
 
 ## Never lose a recording

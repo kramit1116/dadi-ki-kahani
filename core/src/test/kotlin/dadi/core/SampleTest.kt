@@ -29,7 +29,7 @@ class SampleTest {
             s.finish { rec.stitch(it) }
             rec.close()
             vault.finish(voice)
-            vault.change { c -> c.with(c.story(voice)!!.copy(words = words, marks = marks)) }
+            vault.change { c -> c.with(c.story(voice)!!.copy(words = words, marks = marks, agreed = consent)) }
         }
         tell("yes", "sita", "2026-11-14", "", "", consent = true)
         tell("rain", "sita", "2026-11-14", "बारिश में घर की महक कैसी होती थी?", "What did the house smell like in the rain?", "छत टपकती थी, और माँ हर जगह बर्तन रख देती थीं।", listOf(Mark(2200, "बर्तनों की आवाज़")))

@@ -248,7 +248,7 @@ class FlowTest {
         val out = ByteArrayOutputStream()
         shadowOf(app.contentResolver).registerOutputStream(uri, out)
         shadowOf(app.contentResolver).registerInputStreamSupplier(uri) { ByteArrayInputStream(out.toByteArray()) }
-        assertEquals(5, Give.zip(app, uri))
+        assertEquals(Give.Copied(5, 0), Give.zip(app, uri))
         assertTrue(out.size() > 100_000)
         a.go("home")
         assertFalse(a.words().contains("सिर्फ़ इसी फ़ोन"))

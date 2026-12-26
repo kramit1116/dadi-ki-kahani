@@ -47,6 +47,16 @@ object Tape {
     @Volatile var stopped: String? = null
     private var lastVoice = 0L
 
+    private val handler by lazy { Handler(Looper.getMainLooper()) }
+    /** Stories being finished now. */
+    private val finishing = java.util.Collections.synchronizedSet(HashSet<String>())
+    /** True while what was cut off earlier is being kept, away from the screen's thread. */
+    var recovering = false
+    /** Cut-off stories that have been kept and not yet told about. */
+    val cutOff = ArrayList<String>()
+    /** Told, on the screen's thread, when the recovery is over. */
+    var recovered: (() -> Unit)? = null
+
     val on get() = story != null
     val ms get() = recording?.ms ?: 0L
     fun levels(): ByteArray = synchronized(levels) { levels.toByteArray() }
@@ -62,8 +72,16 @@ object Tape {
         stitcher = Stitcher(); interrupted = false; stopped = null; lastVoice = 0
         recording = rec
         this.story = story
+        val app = context.applicationContext
+        var count = 0
         val started = source.start(
-            frame = { data -> if (!interrupted) runCatching { rec.frame(data) }.onFailure { stopped = "full" } },
+            frame = { data ->
+                if (!interrupted) {
+                    runCatching { rec.frame(data) }.onFailure { full(app, story.id) }
+                    // The page watches the room too, but the page can be swiped away while this goes on.
+                    if (++count % 200 == 0 && Store.roomSeconds(app, rec.ms) < 60) full(app, story.id)
+                }
+            },
             sound = { samples, n ->
                 if (!interrupted) stitcher.add(samples, n) { level ->
                     runCatching { rec.stitch(level) }
@@ -76,7 +94,7 @@ object Tape {
                 if (interrupted && !now) vault.mark(story.id, rec.ms)
                 interrupted = now
             },
-            failed = { stopped = "mic" },
+            failed = { stopped = "mic"; endIfNobodyDoes(app, story.id) },
         )
         if (!started) {
             this.story = null
@@ -89,32 +107,85 @@ object Tape {
         return true
     }
 
+    private fun full(app: Context, id: String) {
+        if (stopped != null) return
+        stopped = "full"
+        endIfNobodyDoes(app, id)
+    }
+
+    /** The recording page stops at once when it is there. If it is gone, stop here and say so in the bar. */
+    private fun endIfNobodyDoes(app: Context, id: String) {
+        handler.postDelayed({
+            if (story?.id != id) return@postDelayed
+            val why = stopped
+            RecordService.stop(app)
+            stop(app) { kept, safe ->
+                val words = Store.words(app)
+                RecordService.say(app, when {
+                    !safe -> unfinishedNote(app) ?: words.notFinished
+                    kept == null -> words.nothingHeard
+                    why == "mic" -> words.endedMic
+                    else -> words.endedFull
+                })
+            }
+        }, 2000)
+    }
+
+    /** What to say while there is sound that could not be finished, or null. */
+    fun unfinishedNote(context: Context): String? {
+        val vault = Store.vault(context)
+        val left = vault.unfinished().filter { it != story?.id && it !in finishing }
+        if (left.isEmpty() || recovering) return null
+        val need = left.sumOf { vault.unfinishedBytes(it) } + 30_000_000L
+        val words = Store.words(context)
+        return if (Store.room(context) < need) words.noRoomToFinish((need - Store.room(context)) / 1_000_000 + 10) else words.notFinished
+    }
+
     fun mark(context: Context) {
         val s = story ?: return
         Store.vault(context).mark(s.id, ms)
     }
 
-    /** Ends and saves; `done` comes back on the screen's thread with the story, or null if there was no sound. */
-    fun stop(context: Context, keep: Boolean = true, done: (Story?) -> Unit) {
-        val s = story ?: return done(null)
+    /**
+     * Ends and saves; `done` comes back on the screen's thread with the story, or null if there was no sound.
+     * `safe` is false when the sound is on the phone and could not be finished.
+     */
+    fun stop(context: Context, keep: Boolean = true, done: (story: Story?, safe: Boolean) -> Unit) {
+        val s = story ?: return done(null, true)
         val app = context.applicationContext
         val rec = recording
         live?.stop()
         live = null
         recording = null
         story = null
+        finishing.add(s.id)
         background {
-            rec?.close()
+            runCatching { rec?.close() }
             val vault = Store.vault(app)
-            val result = if (keep) runCatching { vault.finish(s.id) }.getOrNull() else { vault.discard(s.id); null }
-            Handler(Looper.getMainLooper()).post { done(result) }
+            val result = runCatching { if (keep) vault.finish(s.id) else { vault.discard(s.id); null } }
+            finishing.remove(s.id)
+            handler.post { done(result.getOrNull(), result.isSuccess) }
         }
     }
 
-    /** Recordings that did not end, after a dead battery or a kill, become stories now. */
-    fun recover(context: Context): List<Story> {
+    /**
+     * Recordings that did not end, after a dead battery or a kill, become stories now, away from the screen's
+     * thread: an hour of talk takes a while. True if there is something to do.
+     */
+    fun recover(context: Context) {
         val vault = Store.vault(context)
-        return vault.unfinished().filter { it != story?.id }.mapNotNull { runCatching { vault.finish(it) }.getOrNull() }
+        // Listed here and now, so that a recording started a moment later is never taken for a dead one.
+        val left = vault.unfinished().filter { it != story?.id && it !in finishing }
+        if (recovering || left.isEmpty()) return
+        recovering = true
+        background {
+            val got = left.mapNotNull { runCatching { vault.finish(it) }.getOrNull()?.id }
+            handler.post {
+                recovering = false
+                cutOff.addAll(got)
+                recovered?.invoke()
+            }
+        }
     }
 
     private const val VOICE = 100

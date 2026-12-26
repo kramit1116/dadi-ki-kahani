@@ -22,8 +22,8 @@ fun dyeOf(c: Quilt, person: String): Int {
 }
 
 /** The stitches as two paths' worth of SVG, `per` to a row, 34 high. */
-fun stitchPath(levels: ByteArray, per: Int): String = buildString {
-    Stitches.heights(levels).forEachIndexed { i, v ->
+fun stitchPath(heights: FloatArray, per: Int): String = buildString {
+    heights.forEachIndexed { i, v ->
         val x = 8 + (i % per) * 6
         val y = 18 + i / per * 34
         val h = Math.round(v * 130) / 10.0
@@ -32,6 +32,8 @@ fun stitchPath(levels: ByteArray, per: Int): String = buildString {
 }
 
 private const val PER = 48
+/** However long the story, its patch stays this small and its player in reach. */
+private const val ROWS = 6
 
 private fun patch(c: Quilt, s: Story): String = buildString {
     val person = c.person(s.person)
@@ -39,7 +41,8 @@ private fun patch(c: Quilt, s: Story): String = buildString {
     val file = audioName(c, s)
     val anchor = if (s.consent) "a-${s.id}" else "${s.number}"
     val levels = Stitches.decode(s.stitches)
-    val rows = maxOf(1, (levels.size + PER - 1) / PER)
+    val heights = Stitches.fit(Stitches.heights(levels), PER * ROWS)
+    val rows = maxOf(1, (heights.size + PER - 1) / PER)
     append("<article class=\"patch\" id=\"$anchor\" style=\"--cloth:${CLOTH[dye]};--dye:${DYES[dye]}\">")
     append("<p class=\"n\">${if (s.consent) "0" else "${s.number}"}</p>")
     val hi = if (s.consent) "पहले पूछा" else s.questionHi.ifEmpty { "उन्होंने बस बोलना शुरू किया" }
@@ -48,12 +51,12 @@ private fun patch(c: Quilt, s: Story): String = buildString {
     val who = listOf(person?.name.orEmpty(), person?.language.orEmpty(), s.told, clock(s.ms), if (s.was.isEmpty()) "" else "was ${s.was}").filter { it.isNotEmpty() }
     append("<p class=\"who\">${who.joinToString(" · ", transform = ::esc)}</p>")
     s.photo?.let { append("<img src=\"photos/$it\" alt=\"${esc("फ़ोटो · photo: ${s.number}")}\" loading=\"lazy\">") }
-    if (levels.isNotEmpty()) {
-        val d = stitchPath(levels, PER)
-        append("<div class=\"cloth\"><svg viewBox=\"0 0 ${PER * 6 + 12} ${rows * 34}\" data-n=\"${levels.size}\" data-per=\"$PER\" aria-hidden=\"true\" focusable=\"false\"><path class=\"chalk\" d=\"$d\"/><path class=\"thread\" d=\"$d\"/></svg></div>")
-    }
     append("<audio controls preload=\"none\" src=\"$file\" aria-label=\"${esc("${if (s.consent) 0 else s.number}. ${person?.name.orEmpty()}: $hi")}\"></audio>")
     append("<p class=\"file\"><a href=\"$file\">$file</a></p>")
+    if (levels.isNotEmpty()) {
+        val d = stitchPath(heights, PER)
+        append("<div class=\"cloth\"><svg viewBox=\"0 0 ${PER * 6 + 12} ${rows * 34}\" data-n=\"${heights.size}\" data-per=\"$PER\" aria-hidden=\"true\" focusable=\"false\"><path class=\"chalk\" d=\"$d\"/><path class=\"thread\" d=\"$d\"/></svg></div>")
+    }
     if (s.marks.isNotEmpty()) {
         append("<ul class=\"marks\">")
         for (m in s.marks) append("<li><a href=\"$file#t=${m.ms / 1000}\" data-t=\"${m.ms / 1000.0}\">${clock(m.ms)} ${esc(m.label.ifEmpty { "निशान · mark" })}</a></li>")

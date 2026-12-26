@@ -144,9 +144,18 @@ class CopyTest {
         assertFalse(File(v.dir, "collection.bak").readText().contains("sita-s2\",\n   \"number"))
         join(v, open(old))
         assertNull(v.load().story("sita-s2"))
-        // And the other phone loses it when the newer copy reaches it.
+        // On the other phone the newer copy puts it in the drawer, says so, and lets it go after seven days.
         val other = Vault(tmp()).also { join(it, open(old)) }
-        join(other, open(written(v)))
+        val report = join(other, open(written(v)), now = 1000)
+        assertEquals(listOf("sita-s2"), report.takenOut.map { it.id })
+        assertEquals(1000L, other.load().story("sita-s2")!!.out)
+        assertEquals("Sita Devi", other.load().story("sita-s2")!!.why)
+        assertFalse(other.load().forCopies().stories.any { it.id == "sita-s2" })
+        assertTrue(other.audio(other.load().story("sita-s2")!!).isFile)
+        other.sweep(1000 + Vault.DRAWER)
+        assertNull(other.load().story("sita-s2"))
+        assertFalse(other.dir.walk().any { it.name == "sita-s2.m4a" })
+        join(other, open(old))
         assertNull(other.load().story("sita-s2"))
         assertEquals(4, v.load().nextNumber())
     }
@@ -178,9 +187,10 @@ class CopyTest {
     @Test fun threeHundredStories() {
         val v = Vault(tmp())
         v.change { it.copy(name = "Sita Devi").with(Person("sita", "Sita Devi")) }
+        v.tell("sita", id = "yes", consent = true)
         repeat(300) { v.tell("sita", id = "s$it", count = 20) }
         val dir = written(v)
-        assertEquals(300, open(dir).collection.stories.size)
+        assertEquals(301, open(dir).collection.stories.size)
         assertTrue(File(dir, "audio/300-sita.m4a").isFile)
     }
 

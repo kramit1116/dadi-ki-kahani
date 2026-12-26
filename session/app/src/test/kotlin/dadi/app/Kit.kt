@@ -57,6 +57,14 @@ class FakeMic : Mic {
     }
 }
 
+/** What the system does when a picker comes back. */
+fun MainActivity.onActivityResultForTest(code: Int, uri: android.net.Uri) {
+    val m = MainActivity::class.java.getDeclaredMethod("onActivityResult", Int::class.java, Int::class.java, android.content.Intent::class.java)
+    m.isAccessible = true
+    m.invoke(this, code, Activity.RESULT_OK, android.content.Intent().setData(uri))
+    idle()
+}
+
 class FakePlayer : Player {
     var file: File? = null
     var ended: (() -> Unit)? = null
@@ -82,6 +90,8 @@ fun phone(hindi: Boolean = true) {
     Store.hindi(app, hindi)
     Tape.mic = { mic }
     Tape.background = { it() }
+    Tape.cutOff.clear()
+    Tape.recovering = false
     Give.book = false
     shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO)
 }
@@ -157,7 +167,7 @@ fun family() {
         while (left > 0) { fake.hear(2.4, 0.4); fake.hear(0.7, 0.002); left -= 3.1 }
         rec.close()
         vault.finish(id)
-        vault.change { c -> c.with(c.story(id)!!.copy(words = words, marks = marks, photo = photo)) }
+        vault.change { c -> c.with(c.story(id)!!.copy(words = words, marks = marks, photo = photo, agreed = consent)) }
     }
     photograph(vault.photo("p-old.jpg"))
     tell("yes", "sita", 6.0, consent = true)
