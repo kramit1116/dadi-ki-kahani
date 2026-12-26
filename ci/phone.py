@@ -110,9 +110,44 @@ def launch():
     shell(f"am start -W -n {PKG}/dadi.app.MainActivity")
 
 
+def home():
+    """Back to the first page, as a person would go: the app comes back where it was left."""
+    for _ in range(5):
+        xml = screen()
+        if 'text="वे बोलने लगी हैं' in xml or 'text="वापस' not in xml:
+            return
+        tap("वापस", tries=1)
+        time.sleep(1)
+
+
+def answer():
+    """
+    Answer the ringing telephone. Which way works differs between Android versions, so try the headset's
+    button, the call key and then the dialler's own word, until the telephone says the call is on.
+    """
+    def on():
+        time.sleep(3)
+        return "mCallState=2" in telephone()
+
+    for key in ("KEYCODE_HEADSETHOOK", "KEYCODE_CALL"):
+        shell(f"input keyevent {key}")
+        if on():
+            print("answered with", key)
+            return
+    found = re.search(r'(?:text|content-desc)="(?i:answer)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', screen())
+    if found:
+        a, b, c, d = map(int, found.groups())
+        shell(f"input tap {(a + c) // 2} {(b + d) // 2}")
+        if on():
+            print("answered by touching Answer")
+            return
+    print("could not answer the call; on the screen:", re.findall(r'(?:text|content-desc)="([^"]+)"', screen())[:40])
+
+
 def begin():
     """Press the one button, and note when sound first reached the disk."""
     launch()
+    home()
     tap("वे बोलने लगी हैं")
     for _ in range(100):
         path = recording()
@@ -198,8 +233,7 @@ def call():
     adb("emu", "gsm", "call", "5551234")
     time.sleep(3)
     ringing = telephone()
-    shell("input keyevent KEYCODE_CALL; cmd telecom accept-ringing-call")
-    time.sleep(3)
+    answer()
     talking = telephone()
     a = size(path)
     time.sleep(8)

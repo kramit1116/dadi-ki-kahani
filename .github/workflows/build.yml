@@ -40,6 +40,7 @@ jobs:
       - name: Write the pictures into the log, which is what can be read back from a build session
         if: always()
         run: |
+          command -v convert >/dev/null || sudo apt-get install -y -q imagemagick >/dev/null || (sudo apt-get update -q >/dev/null && sudo apt-get install -y -q imagemagick >/dev/null)
           for f in shots/recording.png shots/after-kill.png shots/during-call.png shots/after-call.png out/out/book-1.png out/out/book-2.png; do
             [ -f "$f" ] && echo "SHOT $(basename "$f" .png) $(convert "$f" -resize '360x720>' png:- | base64 -w0)"
           done; true
