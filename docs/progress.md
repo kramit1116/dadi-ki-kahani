@@ -8,3 +8,8 @@ CI run 51695682650 (2026-12-25, `0ea22cb`): build, lint and the on-phone test gr
 `ci/phone.py` stopped at its first recording: nothing written, and its log said nothing useful. Probable cause, not proven:
 the app's data had just been cleared and the script relied on `install -g` for the microphone. It now grants it outright,
 says what was on screen and in the log, and runs all three scenarios even if one fails.
+
+Run 51876934213 (2026-12-26, `67b8fe1`): everything green. Recording survived a kill, a call and a power cut
+(`results/recovery.json`); the on-phone test passed and the pictures were looked at. After it, the book was drawn anew
+(a quilt for a cover, one patch for each story, not broken over pages), tested in the session in `BookTest`; a second CI
+push checks it with the real PdfDocument. Next: review.

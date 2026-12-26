@@ -34,6 +34,10 @@ The app has not been used on a real phone or by a real person yet.*
 
 Every file is read back before the app says the copy is made. Another phone can join such a copy to its own.
 
+![Four pages of the printed book: a cover sewn of one small patch for each story, then each story on its own patch with its number, the question and her voice as stitches](docs/pictures/book.jpg)
+
+*The book, with made-up people and a made-up voice.*
+
 ![The exported page in a browser: the family, and each story as a patch with its stitches and a player](docs/pictures/export.jpg)
 
 ## Never lose a recording
@@ -77,3 +81,8 @@ Android views, no AndroidX. Why it is this way: [docs/design.md](docs/design.md)
 |---|---|---|
 | A recording cut at 3,000 random places | every whole frame (23 ms) kept, none made up | `core/src/test/kotlin/dadi/core/AacTest.kt` |
 | The exported page from the disk: axe at three widths, 200% text, playing | no violations, no sideways scroll, no network | [results/page.json](results/page.json) |
+| Killed outright while recording, screen off (Android emulator) | 28.3 s on disk the moment before, 28.4 s kept | [results/recovery.json](results/recovery.json) |
+| Power cut while recording (the kernel restarted) | 31.02 s on disk, 31.02 s kept; the next recording starts | [results/recovery.json](results/recovery.json) |
+| A phone call in the middle | nothing written during the call, a mark left where it was, the story goes on | [results/recovery.json](results/recovery.json) |
+
+An emulator hears silence, and none of this has been tried on a real phone.

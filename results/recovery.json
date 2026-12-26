@@ -1,0 +1,21 @@
+{
+ "killed": {
+  "clock_seconds": 27.5,
+  "on_disk_before_seconds": 28.33,
+  "kept_seconds": 28.421,
+  "grew_with_screen_off_bytes": 246792
+ },
+ "call": {
+  "elapsed_seconds": 48.5,
+  "kept_seconds": 34.597,
+  "bytes_written_during_call": 0,
+  "marks": 1,
+  "call_was_answered": true
+ },
+ "power_cut": {
+  "clock_seconds": 30.1,
+  "on_disk_before_seconds": 31.02,
+  "kept_seconds": 31.021,
+  "records_again": true
+ }
+}

@@ -197,3 +197,4 @@ Where the build differs from the plan above:
 - **One touch to record** stores the story under nobody; it goes into no copy until somebody says who spoke, and they are then asked.
 - **A person who is gone** has no recording of what others tell about them; touching them in the tree says to ask the others.
 - **Not built:** square codes with a web address, a photo as the question itself.
+- **The book:** the cover is a small quilt, one patch for every story in its speaker's thread; each story inside is one patch, kept on one page unless it is longer than a page.
