@@ -99,6 +99,68 @@ class PromiseTest {
         assertTrue(a.words().contains("प्रति में नहीं जाती"))
     }
 
+    private fun dialog() = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()
+
+    /** The asking is taken out and two of their stories are brought back: a no is now one touch from them. */
+    private fun MainActivity.storiesWaitingForAYes() {
+        go("story", "yes"); tap("take-out")
+        dialog().getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick(); idle()
+        tap("drawer"); tap("back-rain"); tap("back-train")
+        go("home")
+    }
+
+    @Test fun aNoNeverDestroysStoriesWithOneTouch() {
+        family()
+        val a = open()
+        a.storiesWaitingForAYes()
+        a.tap("yes-sita")
+        assertEquals("ask", a.page)
+        a.tap("said-no")
+        val asked = shadowOf(dialog()).message.toString()
+        assertTrue(asked, asked.contains("सीता देवी की 2 कहानियाँ"))
+        dialog().getButton(android.app.AlertDialog.BUTTON_NEGATIVE).performClick(); idle()
+        assertEquals("ask", a.page)
+        assertEquals(0L, vault.load().story("rain")!!.out)
+        a.tap("said-no")
+        dialog().getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick(); idle()
+        assertEquals("home", a.page)
+        val after = vault.load()
+        for (id in listOf("yes", "rain", "train")) {
+            assertTrue(id, after.story(id)!!.out != 0L)
+            assertTrue(id, vault.audio(after.story(id)!!).exists())
+        }
+        assertTrue(after.forCopies().stories.none { it.person == "sita" })
+        a.tap("drawer")
+        assertNotNull(a.find("delete-rain"))
+        a.tap("back-rain")
+        assertTrue(vault.load().forCopies().stories.none { it.person == "sita" })
+    }
+
+    @Test fun aNoToTheAskingAndWhatWasJustSaidGoesAtOnce() {
+        sita()
+        val a = open()
+        a.tap("just-talking"); mic.hear(5.0); a.tap("that-was-it"); a.tap("yes-done")
+        a.tap("who-sita")
+        a.tap("start-asking"); mic.hear(4.0); a.tap("that-was-it"); a.tap("yes-done")
+        assertEquals("agreed", a.page)
+        a.tap("said-no")
+        assertEquals("home", a.page)
+        assertTrue(vault.load().stories.isEmpty())
+        assertTrue(vault.audio.listFiles().orEmpty().isEmpty())
+    }
+
+    @Test fun anAnswerThatIsMissingIsAskedForAndIsNotCountedAsAStory() {
+        sita()
+        val a = open()
+        a.askAndStop()
+        a.go("home")
+        assertTrue(a.words(), a.words().contains("जवाब दर्ज नहीं हुआ"))
+        assertFalse(a.words(), a.words().contains("1 कहानी"))
+        a.tap("yes-sita")
+        assertEquals("agreed", a.page)
+        a.shot("promise-said-no-apart")
+    }
+
     /** A disk of a given size, with what the vault holds on it taken off. */
     private fun disk(size: Long) {
         Store.room = { size - File(app.filesDir, "quilt").walk().filter { it.isFile }.sumOf { it.length() } }

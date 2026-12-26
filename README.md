@@ -14,7 +14,7 @@ The app has not been used on a real phone or by a real person yet.*
 ## What it does
 
 - 150 questions in ten themes, about small things one can see or smell, each with what to ask next. Or your own. Hard days are offered only later, and marked.
-- **Asking first:** a short page read aloud and answered on the recording. Recording it is not enough: somebody answers "did they say yes?", and without that yes no question can be recorded for that person and none of their stories goes into a copy. The app says so on the first page.
+- **Asking first:** a short page read aloud and answered on the recording. Recording it is not enough: somebody answers "did they say yes?", and without that yes no question can be recorded for that person and none of their stories goes into a copy. The app says so on the first page. If they say no, the asking and what was just said are deleted at once. If there is more of theirs, the app says how much and keeps it seven days, so that a slip of the thumb does not cost a voice.
 - One touch records straight away when somebody has just begun to talk; say who it was afterwards.
 - Mark a moment ("the train story"), add an old photo, write a few words of your own. A family tree you can hear.
 - **Take a story back:** it waits seven days, then sound and words are gone, and old copies cannot bring it back. If a copy you join had taken a story out, yours is not destroyed: it moves to the same place, the app names it, and you can bring it back.

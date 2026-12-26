@@ -26,4 +26,7 @@ Review fixes (2026-12-26), all five important findings and 6 to 12, each with a 
   photo survives the app being thrown away behind the camera, a zip is checked without unpacking it.
 Not yet run: CI (the day's three pushes were used). Push `claude/build:claude/ci` on 2026-12-27 UTC or later; it is
 the first build of these changes by the real Android plugin, lint and the on-phone test (edited for the new signatures).
+Recheck 1 (2026-12-26): finding 13 fixed and tested. "They said no" deletes at once only the asking and one story told
+today; anything more is asked about and goes to the drawer. An unanswered asking is no longer counted as a story.
+Left for polish: a story brought back after a join goes into the drawer again when that copy is joined again.
 Not done: the Experience list (polish).

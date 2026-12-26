@@ -41,6 +41,8 @@ class Words(val hi: Boolean) {
     val mayWeKeep get() = p("जो अभी कहा, क्या हम रख लें?", "May we keep what you just said?")
 
     fun needsYes(name: String, n: Int) = p("$name से अभी ‘हाँ’ नहीं मिली, इसलिए उनकी " + (if (n == 1) "1 कहानी किसी प्रति में नहीं जाती।" else "$n कहानियाँ किसी प्रति में नहीं जातीं।"), "$name has not said yes, so their ${if (n == 1) "story goes" else "$n stories go"} into no copy.")
+    fun askedNoAnswer(name: String) = p("$name से पूछा था, पर जवाब दर्ज नहीं हुआ।", "$name was asked, but no answer is written down.")
+    fun saidNoAsk(name: String, n: Int) = p("$name की " + (if (n == 1) "1 कहानी निकल जाएगी" else "$n कहानियाँ निकल जाएँगी") + "। सात दिन तक वापस ला सकते हैं, फिर आवाज़ और शब्द मिट जाएँगे। जो प्रतियाँ आप दे चुके हैं, उनमें यह आवाज़ रहेगी।", "${if (n == 1) "1 story" else "$n stories"} of $name will be taken out. They wait seven days under ‘Stories taken out’, then sound and words are gone. Copies you have already given away still have them.")
     fun askThem(name: String) = p("$name से पूछिए", "Ask $name")
     fun whoseStays(n: Int) = p("$n कहानी किसकी है, बताया नहीं गया। तब तक वह प्रति में नहीं जाती।", "${if (n == 1) "1 story has" else "$n stories have"} nobody's name yet, and ${if (n == 1) "goes" else "go"} into no copy until then.")
     val staysNoYes get() = p("हाँ नहीं मिली है, इसलिए यह कहानी प्रति में नहीं जाती।", "There is no yes yet, so this story goes into no copy.")

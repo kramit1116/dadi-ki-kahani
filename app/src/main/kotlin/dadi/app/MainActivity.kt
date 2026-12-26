@@ -247,8 +247,10 @@ class MainActivity : Activity() {
         val alone = stories.count { it.id !in Store.given(this) && q.held(it) == null }
         for ((person, held) in stories.filter { q.held(it) == Held.NO_YES }.groupBy { it.person }) {
             val name = q.person(person)?.name ?: continue
-            body.line(words.needsYes(name, held.size), 19, Look.MADDER, 12)
-            body.act(words.askThem(name), "yes-$person") { askFor(person) }
+            // The asking is not one of their stories. With nothing else, they were asked and the answer is missing.
+            val told = held.count { !it.consent }
+            body.line(if (told == 0) words.askedNoAnswer(name) else words.needsYes(name, told), 19, Look.MADDER, 12)
+            body.act(if (told == 0) words.didTheyAgree else words.askThem(name), "yes-$person") { askFor(person) }
         }
         stories.count { q.held(it) == Held.NOBODY }.takeIf { it > 0 }?.let { body.line(words.whoseStays(it), 19, Look.QUIET, 12) }
         if (alone > 0) {
@@ -422,10 +424,8 @@ class MainActivity : Activity() {
             background = Look.cloth(context, Look.COTTON, stitched = true); setPadding(dp(22), dp(22), dp(22), dp(22))
         }.top(10))
         body.big(words.startAsking, "start-asking") { record(Story(id = newId(), number = 0, person = p.id, consent = true, told = today())) }
-        if (quick) body.act(words.saidNo, "said-no", colour = Look.MADDER) {
-            for (s in quilt.stories.filter { it.person == p.id }) vault.remove(s.id)
-            notice = words.allRight; home()
-        } else body.act(words.notToday, "not-today") { notice = words.allRight; home() }
+        if (quick) body.act(words.saidNo, "said-no", gap = 28, colour = Look.MADDER) { saidNo(p.id) }
+        else body.act(words.notToday, "not-today") { notice = words.allRight; home() }
     }
 
     private fun agreedPage(body: LinearLayout) {
@@ -448,12 +448,33 @@ class MainActivity : Activity() {
             edit(s.id, false) { it.copy(agreed = true) }
             if (quilt.stories.any { it.person == s.person && !it.consent }) { notice = words.kept; home() } else { behind.clear(); behind.add("home" to ""); show("question", s.person) }
         }
-        body.act(words.saidNo, "said-no", colour = Look.MADDER) {
-            // She did not agree: nothing of her is kept, not the asking and not what was said before it.
-            for (x in quilt.stories.filter { it.person == s.person }) vault.remove(x.id)
-            notice = words.allRight; home()
-        }
+        body.act(words.saidNo, "said-no", gap = 28, colour = Look.MADDER) { saidNo(s.person) }
         body.act(words.askAgain, "ask-again", gap = 28) { vault.remove(s.id); show("ask", s.person) }
+    }
+
+    /**
+     * Their no holds at once, but a slip of the thumb must not cost a voice. The asking and what was just said go
+     * straight away. Anything more is asked about, and waits its seven days in the drawer.
+     */
+    private fun saidNo(person: String) {
+        val theirs = quilt.stories.filter { it.person == person }
+        val told = theirs.filter { !it.consent }
+        val justNow = told.size <= 1 && theirs.all { it.told == today() && it.out == 0L && !it.agreed }
+        fun done() { player.stop(); playingId = null; notice = words.allRight; home() }
+        if (justNow) {
+            for (s in theirs) vault.remove(s.id)
+            done()
+        } else {
+            val name = quilt.person(person)?.name.orEmpty()
+            AlertDialog.Builder(this).setMessage(words.saidNoAsk(name, told.size))
+                .setPositiveButton(words.yesTakeOut) { _, _ ->
+                    // No yes of theirs stands any more, also for a story brought back.
+                    val now = Store.now()
+                    change { q -> q.copy(stories = q.stories.map { if (it.person != person) it else it.copy(out = if (it.out != 0L) it.out else now, why = "", agreed = false, changed = now) }) }
+                    done()
+                }
+                .setNegativeButton(words.cancel, null).show()
+        }
     }
 
     // ---- A question ----
