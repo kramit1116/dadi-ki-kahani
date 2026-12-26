@@ -12,4 +12,5 @@ says what was on screen and in the log, and runs all three scenarios even if one
 Run 51876934213 (2026-12-26, `67b8fe1`): everything green. Recording survived a kill, a call and a power cut
 (`results/recovery.json`); the on-phone test passed and the pictures were looked at. After it, the book was drawn anew
 (a quilt for a cover, one patch for each story, not broken over pages), tested in the session in `BookTest`; a second CI
-push checks it with the real PdfDocument. Next: review.
+push checked it with the real PdfDocument: run 51883975744 (`9ee27af`) is green and both book pages were looked at.
+Next: review.
