@@ -146,7 +146,7 @@ About 43 MB an hour. Not WAV (320 MB an hour is too much for an old phone and fo
 
 ## How it is built
 
-- As in dawa-awaaz, which is the example to copy from (branch `claude/build`: `session/`, the root build, `ci/emulator.sh`): Kotlin, plain Android views, no AndroidX. `core/` plain Kotlin; `app/`; `session/` with Robolectric for pictures. minSdk 26, targetSdk 36.
+- As in dawa-awaaz, which is the example to copy from (`session/`, the root build, `ci/emulator.sh`): Kotlin, plain Android views, no AndroidX. `core/` plain Kotlin; `app/`; `session/` with Robolectric for pictures. minSdk 26, targetSdk 36.
 - `core/`: AAC frames and m4a (the prototype's file, with tests), stitches from sound, collection and journal, ids, joining, export (HTML, JSON, README, sums), the choosing of questions, tree layout. All of the export must run without Android, so that the session can open its result in a browser.
 - `app/`: recording (AudioRecord, MediaCodec), playing (MediaPlayer on our own files), screens, camera and gallery, file picker, `book.pdf` (PdfDocument: only seen on the emulator).
 - The stitches come from the sound while it is being recorded and are kept with the story; joining or restoring makes them anew from the file (MediaCodec) if they are missing.
