@@ -144,19 +144,35 @@ def answer():
     print("could not answer the call; on the screen:", re.findall(r'(?:text|content-desc)="([^"]+)"', screen())[:40])
 
 
+def still(limit=30):
+    """Wait until the screen is the same twice running. A phone just restarted redraws its pages, and a press can be lost."""
+    before = None
+    for _ in range(limit // 2):
+        xml = screen()
+        if xml == before:
+            return
+        before = xml
+        time.sleep(2)
+    print("the screen never held still")
+
+
 def begin():
-    """Press the one button, and note when sound first reached the disk."""
+    """Press the one button, and note when sound first reached the disk. Returns how often it had to be pressed."""
     launch()
     home()
-    tap("वे बोलने लगी हैं")
-    for _ in range(100):
-        path = recording()
-        if path and size(path) > 0:
-            return path, clock()
-        time.sleep(0.2)
+    for press in range(1, 4):
+        still()
+        tap("वे बोलने लगी हैं")
+        for _ in range(50):
+            path = recording()
+            if path and size(path) > 0:
+                return path, clock(), press
+            time.sleep(0.2)
+        print(f"nothing written after press {press};", "still on the first page" if 'text="वे बोलने लगी हैं' in screen() else "the first page is gone", flush=True)
     shot("no-sound")
     why()
-    print("what the app logged:", shell("logcat -d -v time -s dadi:V | tail -20"))
+    pid = shell(f"pidof {PKG}").strip()
+    print("what the app logged:", shell(f"logcat -d -v time --pid={pid or 0} | tail -60"))
     sys.exit("nothing is being written")
 
 
@@ -173,7 +189,7 @@ def newest(before):
 def killed():
     # Killed outright, with the screen off.
     before = {s["id"] for s in stories()}
-    path, started = begin()
+    path, started, _ = begin()
     time.sleep(5)
     shot("recording")
     shell("input keyevent SLEEP")
@@ -198,7 +214,7 @@ def power_cut():
     time.sleep(3)
     adb("wait-for-device")
     before = {s["id"] for s in stories()}
-    path, started = begin()
+    path, started, _ = begin()
     time.sleep(30)
     cut = clock()
     written = on_disk(path)
@@ -219,7 +235,7 @@ def power_cut():
     shot("after-power-cut")
     result = {"clock_seconds": round(cut - started, 1), "on_disk_before_seconds": round(written, 2), "kept_seconds": story["ms"] / 1000}
     # And the next story can be begun straight away.
-    begin()
+    result["presses_to_record_again"] = begin()[2]
     result["records_again"] = True
     shell(f"am force-stop {PKG}")
     return result
@@ -228,7 +244,7 @@ def power_cut():
 def call():
     # A telephone call in the middle. The emulator can ring itself.
     before = {s["id"] for s in stories()}
-    path, started = begin()
+    path, started, _ = begin()
     time.sleep(10)
     adb("emu", "gsm", "call", "5551234")
     time.sleep(3)
