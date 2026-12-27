@@ -15,6 +15,7 @@ import dadi.core.Story
 import dadi.core.Vault
 import dadi.core.clock
 import dadi.core.dyeOf
+import dadi.core.sayDateBoth
 import dadi.core.title
 import java.io.OutputStream
 
@@ -124,7 +125,7 @@ class Book(private val context: Context, private val vault: Vault, private val q
         fun add(text: String, size: Float, colour: Int = Look.WORDS, gap: Float = 4f) { told += words(text, size, colour, NUMBER, gap, inside) }
         add(s.questionHi.ifEmpty { if (s.consent) "पहले पूछा" else "उन्होंने बस बोलना शुरू किया" }, 17f, gap = 0f)
         add(s.questionEn.ifEmpty { if (s.consent) "First, we asked" else "They just began to talk" }, 12f, Look.QUIET, gap = 2f)
-        add("${s.told} · ${clock(s.ms)}", 11f, Look.QUIET)
+        add("${sayDateBoth(s.told)} · ${clock(s.ms)}", 11f, Look.QUIET)
         for (m in s.marks) add("${clock(m.ms)}  ${m.label}", 12f, gap = 0f)
         add(s.words, 13f)
 
@@ -153,8 +154,18 @@ class Book(private val context: Context, private val vault: Vault, private val q
         if (all.isEmpty()) return emptyList()
         val per = 96
         val group = maxOf(1, (all.size + per * 3 - 1) / (per * 3))
-        return all.toList().chunked(group).map { it.max() }.chunked(per).map { row ->
-            Piece(28f) { canvas, y -> stitches(canvas, row, left + inset / 2, y + 14, (wide - inset) / per, 11f, dye, 1.5f) }
+        val heights = all.toList().chunked(group).map { it.max() }
+        val knots = s.marks.map { Stitches.knot(it.ms, s.ms, heights.size) }
+        return heights.chunked(per).mapIndexed { r, row ->
+            Piece(28f) { canvas, y ->
+                val step = (wide - inset) / per
+                stitches(canvas, row, left + inset / 2, y + 14, step, 11f, dye, 1.5f)
+                for (i in knots) if (i / per == r) {
+                    val x = left + inset / 2 + (i % per) * step + step / 2
+                    canvas.drawCircle(x, y + 14, 4.2f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Look.CLOTHS[dye] })
+                    canvas.drawCircle(x, y + 14, 3f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Look.DYES[dye] })
+                }
+            }
         }
     }
 
@@ -173,26 +184,42 @@ class Book(private val context: Context, private val vault: Vault, private val q
         val (hi, en) = title(quilt)
         for (piece in words(hi, 38f) + words(en, 18f, Look.QUIET, gap = 30f)) { piece.draw(canvas, y); y += piece.height }
 
-        val across = 4
-        val gap = 8f
-        val side = (wide - gap * (across - 1)) / across
-        val tall = 74f
-        stories.take(across * 6).forEachIndexed { i, s ->
-            val dye = dyeOf(quilt, s.person)
-            val x = left + (i % across) * (side + gap)
-            val at = y + (i / across) * (tall + gap)
-            cloth(canvas, RectF(x, at, x + side, at + tall), dye)
-            canvas.drawText(if (s.consent) "0" else "${s.number}", x + 12, at + 30, paint(22f, Look.DYES[dye]))
-            // The first moments of this voice, two rows of them.
-            Stitches.heights(Stitches.decode(s.stitches)).toList().take(56).chunked(28).forEachIndexed { r, row ->
-                stitches(canvas, row, x + 12, at + 44 + r * 17, (side - 24) / 28, 7f, dye, 1.1f)
-            }
-        }
-
         val note = words("हर कहानी का एक नंबर है। फ़ोल्डर का पन्ना (index.html) खोलिए और वही नंबर सुनिए।", 15f) +
             words("Every story has a number. Open the page in the folder (index.html) and listen to that number.", 13f, Look.QUIET)
         var foot = bottom - note.sumOf { it.height.toDouble() }.toFloat()
+        val room = foot - 24f - y
         for (piece in note) { piece.draw(canvas, foot); foot += piece.height }
+
+        // The patches grow to fill the cover: one voice is one large patch, many are a quilt.
+        val shown = stories.take(24)
+        if (shown.isEmpty()) return
+        val across = when { shown.size <= 2 -> 1; shown.size <= 6 -> 2; shown.size <= 12 -> 3; else -> 4 }
+        val rows = (shown.size + across - 1) / across
+        val gap = 8f
+        val tall = minOf((room - gap * (rows - 1)) / rows, (wide - gap * (across - 1)) / across * 1.25f)
+        shown.forEachIndexed { i, s ->
+            // A last row that is not full shares the whole width.
+            val row = i / across
+            val inRow = minOf(across, shown.size - row * across)
+            val side = (wide - gap * (inRow - 1)) / inRow
+            val dye = dyeOf(quilt, s.person)
+            val x = left + (i % across) * (side + gap)
+            val at = y + row * (tall + gap)
+            cloth(canvas, RectF(x, at, x + side, at + tall), dye)
+            val figure = (tall * 0.22f).coerceIn(18f, 72f)
+            canvas.drawText(if (s.consent) "0" else "${s.number}", x + 14, at + 8 + figure, paint(figure, Look.DYES[dye]))
+            // The first moments of this voice, sewn as large as fills the patch.
+            val heights = Stitches.heights(Stitches.decode(s.stitches))
+            if (heights.isEmpty()) return@forEachIndexed
+            val across = side - 28
+            val down = tall - figure - 30
+            val k = kotlin.math.sqrt(across * down / (STEP * PITCH * heights.size)).coerceIn(1f, 3.2f)
+            val per = maxOf(8, (across / (STEP * k)).toInt())
+            val fit = maxOf(1, (down / (PITCH * k)).toInt())
+            Stitches.fit(heights, per * fit).toList().chunked(per).forEachIndexed { r, line ->
+                stitches(canvas, line, x + 14, at + figure + 18 + PITCH * k * (r + 0.5f), across / per, 9f * k, dye, 1.3f * minOf(k, 2.2f))
+            }
+        }
     }
 
     fun pdf(out: OutputStream) {
@@ -214,5 +241,8 @@ class Book(private val context: Context, private val vault: Vault, private val q
     private companion object {
         /** Room for a story's number beside its words. */
         const val NUMBER = 62f
+        /** A stitch on the cover at its smallest: its width, and the height of its row. */
+        const val STEP = 8f
+        const val PITCH = 24f
     }
 }

@@ -42,6 +42,7 @@ import dadi.core.dyeOf
 import dadi.core.gendered
 import dadi.core.join
 import dadi.core.newId
+import dadi.core.sayDate
 import dadi.core.title
 import dadi.core.tree
 import java.io.File
@@ -65,6 +66,10 @@ class MainActivity : Activity() {
     private var notice: String? = null
     private val skipped = HashSet<String>()
     private var chosen: Question? = null
+    /** The story whose marks, words and the rest have been unfolded. */
+    private var opened: String? = null
+    /** The story whose patch has already been laid into the quilt before their eyes. */
+    private var laid: String? = null
     private var own: String? = null
     private var filter = ""
     private var draft: Person? = null
@@ -91,6 +96,8 @@ class MainActivity : Activity() {
         draftAfter = state?.getString("after") ?: ""
         own = state?.getString("own")
         photoFor = state?.getString("photoFor") ?: ""
+        opened = state?.getString("opened")
+        laid = state?.getString("laid")
         chosen = state?.getString("chosen")?.let { Store.questions()[it] }
         if (Tape.on) { page = "record"; arg = Tape.story!!.id }
         else if (page == "record" || page == "join") page = "home"
@@ -106,6 +113,8 @@ class MainActivity : Activity() {
         draft?.let { out.putBundle("draft", bundle(it)) }
         own?.let { out.putString("own", it) }
         out.putString("photoFor", photoFor)
+        opened?.let { out.putString("opened", it) }
+        laid?.let { out.putString("laid", it) }
         chosen?.let { out.putString("chosen", it.id) }
     }
 
@@ -133,6 +142,7 @@ class MainActivity : Activity() {
 
     fun go(to: String, about: String = "") {
         typed?.invoke(); typed = null
+        if (to == "story") opened = null
         behind.add(page to arg)
         show(to, about)
     }
@@ -253,21 +263,31 @@ class MainActivity : Activity() {
             body.act(if (told == 0) words.didTheyAgree else words.askThem(name), "yes-$person") { askFor(person) }
         }
         stories.count { q.held(it) == Held.NOBODY }.takeIf { it > 0 }?.let { body.line(words.whoseStays(it), 19, Look.QUIET, 12) }
+        stories.count { q.held(it) == Held.PRIVATE }.takeIf { it > 0 }?.let { body.line(words.keptToSelf(it), 19, Look.QUIET, 12) }
         if (alone > 0) {
             body.line(words.onlyHere(alone), 19, Look.QUIET, 12)
             body.addView(button(words.giveCopy, plain = true, sp = 19) { go("give") }.tagged("give-copy"))
         }
-        body.big(words.justTalking, "just-talking", gap = 20) { record(Story(id = newId(), number = 0, person = NOBODY, told = today())) }
+        // With nothing recorded yet, the way in is to sit together; later the red button leads.
+        val first = stories.isEmpty()
+        val talking = { record(Story(id = newId(), number = 0, person = NOBODY, told = today())) }
+        if (!first) body.big(words.justTalking, "just-talking", gap = 20) { talking() }
 
         body.addView(text(words.sitTogether, 24).heading().top(28))
-        for (p in q.people.filter { it.gone == null }.sortedWith(compareBy({ it.born ?: Int.MAX_VALUE }, { it.name }))) {
+        if (first) {
+            body.line(words.firstTaste)
+            Store.questions()["house-1"]?.let { body.line(if (words.hi) it.hi(null) else it.en, 30, Look.WORDS, 12) }
+        }
+        val people = q.people.filter { it.gone == null }.sortedWith(compareBy({ it.born ?: Int.MAX_VALUE }, { it.name }))
+        for (p in people) {
             val more = listOf(p.call, p.language).filter { it.isNotEmpty() }.joinToString(" · ")
             body.act(if (more.isEmpty()) p.name else "${p.name}\n$more", "sit-${p.id}", colour = Look.DYES[dyeOf(q, p.id)]) { sitWith(p.id) }
         }
-        body.act(words.whoWillSpeak, "add-person") { draft = Person(newId(), "", language = ""); draftAfter = "ask"; go("person") }
+        val add = { draft = Person(newId(), "", language = ""); draftAfter = "ask"; go("person") }
+        if (first && people.isEmpty()) body.big(words.whoWillSpeak, "add-person") { add() } else body.act(words.whoWillSpeak, "add-person") { add() }
+        if (first) body.act(words.justTalking, "just-talking", gap = 28, colour = Look.MADDER) { talking() }
 
-        body.addView(text(words.listen, 24).heading().top(28))
-        if (stories.isEmpty()) body.line(words.noStories)
+        if (!first) body.addView(text(words.listen, 24).heading().top(28))
         val speakers = stories.map { it.person }.distinct()
         if (speakers.size > 1 && stories.size > 3) {
             val chips = LinearLayout(this)
@@ -301,7 +321,12 @@ class MainActivity : Activity() {
         val top = LinearLayout(this).apply { isBaselineAligned = false }
         top.addView(text(title, 21), LinearLayout.LayoutParams(0, -2, 1f))
         top.addView(text(number, 34, Look.DYES[dye]))
-        val thread = ThreadView(this, Look.DYES[dye]).apply { levels = dadi.core.Stitches.decode(s.stitches).let { l -> l.copyOf(minOf(l.size, 8 * 12)) } }
+        val shownMs = 12_000L
+        val thread = ThreadView(this, Look.DYES[dye]).apply {
+            levels = dadi.core.Stitches.decode(s.stitches).let { l -> l.copyOf(minOf(l.size, 8 * 12)) }
+            val drawn = minOf(s.ms, shownMs)
+            if (drawn > 0) knots = s.marks.filter { it.ms < drawn }.map { it.ms.toFloat() / drawn }
+        }
         return column(top, text("$name · ${clock(s.ms)}", 17, Look.QUIET), thread).apply {
             background = Look.cloth(this@MainActivity, Look.CLOTHS[dye], stitched = true, edge = Look.DYES[dye])
             setPadding(dp(18), dp(16), dp(18), dp(16))
@@ -528,7 +553,7 @@ class MainActivity : Activity() {
         }
         body.act(words.another, "another", gap = 20) { chosen?.let { skipped.add(it.id) }; chosen = null; own = null; render() }
         body.act(words.ownQuestion, "own") { ask(words.writeQuestion, "") { if (it.isNotBlank()) { own = it.trim(); render() } } }
-        body.act(words.change, "change-person") { draft = p; draftAfter = ""; go("person", p.id) }
+        body.act(words.about(p.name), "change-person") { draft = p; draftAfter = ""; go("person", p.id) }
     }
 
     private fun ask(label: String, value: String, done: (String) -> Unit) {
@@ -669,6 +694,15 @@ class MainActivity : Activity() {
         chosen = null; own = null
         body.title(words.kept)
         body.line(words.story(s.number) + " · " + clock(s.ms), 21)
+        val q = quilt
+        val last = q.stories.filter { it.out == 0L && it.id != s.id }.sortedWith(compareBy({ it.told }, { it.number }, { it.id })).takeLast(7)
+        val lay = laid != s.id && ValueAnimator.areAnimatorsEnabled()
+        laid = s.id
+        body.addView(QuiltView(this, (last + s).map { Triple(dyeOf(q, it.person), it.number, dadi.core.Stitches.decode(it.stitches)) }, lay).apply {
+            contentDescription = words.laid
+            tag = "quilt"
+        }.top(16))
+        val settled = body.childCount
         if (p.let { quilt.consentOf(it.id) } == null) {
             body.big(words.askTitle, "ask-now") { askFor(p.id, instead = true) }
         } else {
@@ -682,6 +716,11 @@ class MainActivity : Activity() {
             body.act(words.askNext, "next", gap = 24) { behind.clear(); behind.add("home" to ""); show("question", p.id) }
         }
         body.act(words.enough, "enough") { home() }
+        // A breath: what comes next is asked once the patch lies there.
+        if (lay) for (i in settled until body.childCount) body.getChildAt(i).apply {
+            alpha = 0f
+            animate().alpha(1f).setStartDelay(QuiltView.LAYING).setDuration(400).start()
+        }
     }
 
     private fun whoPage(body: LinearLayout) {
@@ -715,10 +754,11 @@ class MainActivity : Activity() {
         if (playingId != s.id) { player.stop(); playingId = null }
         body.addView(text(if (s.consent) "0" else "${s.number}", 56, Look.DYES[dye]))
         body.title(heading(s, p?.woman), sp = 28)
-        body.line(listOf(p?.name ?: words.whoWasThat, p?.language.orEmpty(), s.told, clock(s.ms), if (s.was.isEmpty()) "" else words.was(s.was)).filter { it.isNotEmpty() }.joinToString(" · "))
+        body.line(listOf(p?.name ?: words.whoWasThat, p?.language.orEmpty(), sayDate(s.told, words.hi), clock(s.ms), if (s.was.isEmpty()) "" else words.was(s.was)).filter { it.isNotEmpty() }.joinToString(" · "))
         val thread = ThreadView(this, Look.DYES[dye], maxRows = 6).apply {
             levels = dadi.core.Stitches.decode(s.stitches)
             tag = "thread"
+            if (s.ms > 0) knots = s.marks.map { it.ms.toFloat() / s.ms }
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         thread.onTouch = { at -> playFrom(s, (at * s.ms).toLong()) }
@@ -737,12 +777,18 @@ class MainActivity : Activity() {
             setPadding(dp(18), dp(20), dp(18), dp(14))
         }
         body.addView(patch.top(12))
+        if (playingId == s.id) body.act(words.fromStart, "from-start") { playFrom(s, 0) }
+        // Until they have been heard, the screen is theirs: the rest waits under one quiet line.
+        if (opened != s.id) {
+            body.addView(button(words.more, plain = true, sp = 18, colour = Look.QUIET) { opened = s.id; render() }.tagged("more").top(28))
+            if (playingId == s.id) follow(s, thread, time, playButton)
+            return
+        }
         if (q.held(s) == Held.NO_YES) {
             body.line(words.staysNoYes, 19, Look.MADDER, 12)
             p?.let { body.act(words.askThem(it.name), "yes-${it.id}") { askFor(it.id) } }
         }
         s.photo?.let { body.addView(picture(vault.photo(it), words.addPhoto).top(16)) }
-        if (playingId == s.id) body.act(words.fromStart, "from-start") { playFrom(s, 0) }
         body.act(words.markThis, "mark") {
             val at = if (playingId == s.id) player.position else 0L
             ask(words.nameMark, "") { label -> edit(s.id) { it.copy(marks = (it.marks + dadi.core.Mark(at, label.trim())).distinct().sortedBy { m -> m.ms }) } }
@@ -796,7 +842,7 @@ class MainActivity : Activity() {
         typed?.invoke()
         if (playingId == s.id && player.playing) player.seek(ms) else {
             playingId = s.id
-            player.play(vault.audio(s), ms) { playingId = null; if (page == "story" && !isDestroyed) render() }
+            player.play(vault.audio(s), ms) { playingId = null; if (page == "story" && !isDestroyed) { opened = s.id; render() } }
         }
         render()
     }
@@ -822,6 +868,7 @@ class MainActivity : Activity() {
         for ((a, b) in Join.alike(q).take(2)) {
             body.line(words.oneOrTwo(listOfNotNull(a.name, a.born?.toString()).joinToString(" "), listOfNotNull(b.name, b.born?.toString()).joinToString(" ")), 19, Look.WORDS, 16)
             body.act(words.sameYes, "same-${a.id}-${b.id}") { change { Join.onePerson(it, a.id, b.id) }; render() }
+            body.act(words.sameNo, "two-${a.id}-${b.id}") { change { it.twoPeople(a.id, b.id) }; render() }
         }
         fun add(branch: Branch, depth: Int) {
             val couple = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -869,7 +916,7 @@ class MainActivity : Activity() {
             if (s.why.isNotEmpty()) body.line(words.takenBy(s.why), 18)
             if (s.consent && q.yes(s) && q.consentOf(s.person) == null) body.line(words.askingAway, 19, Look.MADDER)
             body.line(words.goesIn(days), 18)
-            body.act(words.bringBack, "back-${s.id}") { edit(s.id) { it.copy(out = 0, why = "") } }
+            body.act(words.bringBack, "back-${s.id}") { edit(s.id) { it.copy(out = 0, why = "", stays = it.stays || it.why.isNotEmpty()) } }
             body.act(words.deleteNow, "delete-${s.id}", colour = Look.MADDER) {
                 AlertDialog.Builder(this).setMessage(words.deleteNow + "?")
                     .setPositiveButton(words.deleteNow) { _, _ -> vault.remove(s.id); render() }

@@ -53,6 +53,9 @@ def tap(label, tries=20):
             return
         if "isn't responding" in xml:
             shell("input keyevent ENTER")
+        elif _ % 3 == 2:
+            # A small phone may have it further down the page.
+            shell("input swipe 160 500 160 200 300")
         time.sleep(2)
     print(screen()[:4000])
     sys.exit(f"no button {label}")

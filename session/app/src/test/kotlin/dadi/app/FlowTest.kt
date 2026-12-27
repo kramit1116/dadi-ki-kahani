@@ -184,6 +184,7 @@ class FlowTest {
         a.tap("play")
         assertEquals(0, player.position)
         assertEquals("rain.m4a", player.file!!.name)
+        a.unfold()
         a.tap("goto-0")
         assertEquals(9000, player.position)
         a.tap("play")
@@ -197,6 +198,7 @@ class FlowTest {
         val c = Robolectric.buildActivity(MainActivity::class.java).setup()
         val a = c.get().also { it.player = FakePlayer() }
         a.tap("patch-rain")
+        a.unfold()
         a.type("words", "आधा लिखा")
         a.tap("play")
         assertEquals("आधा लिखा", (a.find("words") as EditText).text.toString())
@@ -210,6 +212,7 @@ class FlowTest {
         family()
         val a = open()
         fun yes() {
+            a.unfold()
             a.tap("take-out")
             org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
             idle()

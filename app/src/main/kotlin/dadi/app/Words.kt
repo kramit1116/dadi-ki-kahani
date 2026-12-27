@@ -12,8 +12,12 @@ class Words(val hi: Boolean) {
     val sitTogether get() = p("साथ बैठिए", "Sit together")
     val whoWillSpeak get() = p("कौन बोलेगा? नया नाम जोड़ें", "Who will speak? Add a name")
     val listen get() = p("सुनिए", "Listen")
-    val noStories get() = p("अभी कोई कहानी नहीं। पास बैठिए, और एक सवाल पूछिए।", "No stories yet. Sit close, and ask one question.")
     fun onlyHere(n: Int) = if (n == 1) p("1 कहानी सिर्फ़ इसी फ़ोन में है।", "1 story is only on this phone.") else p("$n कहानियाँ सिर्फ़ इसी फ़ोन में हैं।", "$n stories are only on this phone.")
+    fun keptToSelf(n: Int) = p("$n कहानी आपने अपने तक रखी है। वह किसी प्रति में नहीं जाती।", if (n == 1) "1 story you are keeping to yourself goes into no copy." else "$n stories you are keeping to yourself go into no copy.")
+    val firstTaste get() = p("पास बैठिए, और एक सवाल पूछिए। जैसे:", "Sit close, and ask one question. Like this one:")
+    val more get() = p("निशान, शब्द, फ़ोटो और बाक़ी", "Marks, words, photo and more")
+    val laid get() = p("रजाई में जुड़ गई", "Laid into the quilt")
+    fun about(name: String) = p("$name के बारे में", "About $name")
     val giveCopy get() = p("किसी को एक प्रति दीजिए", "Give someone a copy")
     val tree get() = p("परिवार का पेड़", "The family tree")
     val give get() = p("प्रति बनाइए या जोड़िए", "Make a copy, or join one")
@@ -145,6 +149,7 @@ class Words(val hi: Boolean) {
     val tapToHear get() = p("छूकर सुनिए", "touch to hear")
     val noVoice get() = p("इनकी आवाज़ नहीं है। दूसरों से इनके बारे में पूछिए।", "There is no voice of theirs. Ask the others about them.")
     fun oneOrTwo(a: String, b: String) = p("क्या “$a” और “$b” एक ही हैं?", "Are “$a” and “$b” one person?")
+    val sameNo get() = p("नहीं, दो अलग लोग हैं", "No, they are two")
     val sameYes get() = p("हाँ, एक ही हैं", "Yes, one person")
 
     // Copies

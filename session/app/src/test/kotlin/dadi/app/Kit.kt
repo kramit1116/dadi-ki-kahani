@@ -116,6 +116,9 @@ fun Activity.tap(tag: String) {
     idle()
 }
 
+/** Open what waits under the quiet line on a story's page. */
+fun Activity.unfold() = tap("more")
+
 /** Lay the screen out and draw it, the whole length of it, to a file. */
 fun Activity.shot(name: String) {
     val d = resources.displayMetrics

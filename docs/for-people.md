@@ -18,6 +18,7 @@ Nobody has tried this app with a real person yet, and no one has used it on a re
 - Is the asking at the beginning how one would really ask one's own grandmother? Did she understand that she can take a story back?
 - Did the "और फिर?" line help, or did it make you speak into her silence?
 - Did you hear the laugh?
+- When you opened a story, did you find the marks, words and photo under the quiet line?
 - Could your uncle open the folder without you?
 
 ## Hindi to check

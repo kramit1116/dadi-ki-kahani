@@ -28,8 +28,6 @@ Not yet run: CI (the day's three pushes were used). Push `claude/build:claude/ci
 the first build of these changes by the real Android plugin, lint and the on-phone test (edited for the new signatures).
 Recheck 1 (2026-12-26): finding 13 fixed and tested. "They said no" deletes at once only the asking and one story told
 today; anything more is asked about and goes to the drawer. An unanswered asking is no longer counted as a story.
-Left for polish: a story brought back after a join goes into the drawer again when that copy is joined again.
-Not done: the Experience list (polish).
 CI on 2026-12-27: run 52033985174 (`7dc4b5c`) passed lint, the on-phone test, the kill and the call; the recording begun
 straight after the power cut never started. Likeliest cause, not proven: Android redrew the page after the restart and
 the press was lost (no microphone was opened, no error logged). `ci/phone.py` now waits for a still screen, presses
@@ -38,3 +36,7 @@ Finding 14 closed. Next: recheck.
 Recheck 2 (2026-12-27): 15 fixed (a no is recorded as `Quilt.no`, a yes carries `Story.answered`; tests in both join
 orders and with a newer yes) and 16 fixed (a refused asking goes at once on any day; the count leaves out the drawer).
 All core and session tests pass. CI not run for these (core and session work); push once at the end of polish.
+
+Polish (2026-12-27): all ten of the Experience list and the small things of the rechecks (a brought-back story stays,
+dates in words, the cover fills for any number of stories, impossible times refused). Questions that could be answered
+with yes or no are turned; their Hindi is new and unchecked. Core and session tests pass; screens, book and page looked at.

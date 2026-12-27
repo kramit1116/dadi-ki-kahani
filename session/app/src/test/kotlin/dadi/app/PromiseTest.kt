@@ -90,12 +90,12 @@ class PromiseTest {
     @Test fun theDrawerSaysThatNothingGoesWithoutTheAsking() {
         family()
         val a = open()
-        a.tap("patch-yes"); a.tap("take-out")
+        a.tap("patch-yes"); a.unfold(); a.tap("take-out")
         org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick(); idle()
         a.tap("drawer"); a.tap("back-rain")
         assertTrue(a.words(), a.words().contains("पूछने वाली कहानी निकाली हुई है"))
         assertFalse(vault.load().forCopies().stories.any { it.id == "rain" })
-        a.go("story", "rain")
+        a.go("story", "rain"); a.unfold()
         assertTrue(a.words().contains("प्रति में नहीं जाती"))
     }
 
@@ -103,7 +103,7 @@ class PromiseTest {
 
     /** The asking is taken out and two of their stories are brought back: a no is now one touch from them. */
     private fun MainActivity.storiesWaitingForAYes() {
-        go("story", "yes"); tap("take-out")
+        go("story", "yes"); unfold(); tap("take-out")
         dialog().getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick(); idle()
         tap("drawer"); tap("back-rain"); tap("back-train")
         go("home")
@@ -188,7 +188,7 @@ class PromiseTest {
     @Test fun theNumberSaidDoesNotCountWhatIsAlreadyInTheDrawer() {
         family()
         val a = open()
-        a.go("story", "train"); a.tap("take-out")
+        a.go("story", "train"); a.unfold(); a.tap("take-out")
         dialog().getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick(); idle()
         a.go("ask", "sita")
         a.tap("said-no")
@@ -351,7 +351,7 @@ class PromiseTest {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val a = controller.get()
         idle()
-        a.go("story", "rain"); a.tap("story-photo")
+        a.go("story", "rain"); a.unfold(); a.tap("story-photo")
         val dialog = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()
         shadowOf(dialog).clickOnItem(1); idle()
         val state = Bundle()

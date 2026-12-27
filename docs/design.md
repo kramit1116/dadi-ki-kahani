@@ -197,5 +197,9 @@ Where the build differs from the plan above:
 - **A no is stronger than an older yes.** It is written down, for the person, with its time, and travels in copies; only a yes answered later counts. So an old copy joined back changes nothing. If another phone's copy holds a yes that is *newer* than the no (somebody asked her again there, and she agreed), that later answer stands: it is what she said last. A yes answered on the phone that holds the no always counts as later, whatever its clock says. Between two phones the clocks are trusted.
 - **One touch to record** stores the story under nobody; it goes into no copy until somebody says who spoke, and they are then asked.
 - **A person who is gone** has no recording of what others tell about them; touching them in the tree says to ask the others.
+- **A story's page** shows only the question, Play and the thread until it has been heard to the end or the quiet line is touched. A mark is a knot in the thread.
+- **An empty phone** leads with sitting together and one question; once there are stories the one-touch button leads.
+- **A story brought back** after a joined copy took it out stays: joining such a copy again leaves it alone.
+- **"These are two people"** is remembered, and travels in copies.
 - **Not built:** square codes with a web address, a photo as the question itself.
 - **The book:** the cover is a small quilt, one patch for every story in its speaker's thread; each story inside is one patch, kept on one page unless it is longer than a page.

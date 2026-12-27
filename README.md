@@ -16,7 +16,8 @@ The app has not been used on a real phone or by a real person yet.*
 - 150 questions in ten themes, about small things one can see or smell, each with what to ask next. Or your own. Hard days are offered only later, and marked.
 - **Asking first:** a short page read aloud and answered on the recording. Recording it is not enough: somebody answers "did they say yes?", and without that yes no question can be recorded for that person and none of their stories goes into a copy. The app says so on the first page. If they say no, the asking and what was just said are deleted at once. If there is more of theirs, the app says how much and keeps it seven days, so that a slip of the thumb does not cost a voice. A no is written down with its time, goes with every copy, and is stronger than any yes given before it: joining an older copy does not turn it back into a yes. Only a yes answered after it counts.
 - One touch records straight away when somebody has just begun to talk; say who it was afterwards.
-- Mark a moment ("the train story"), add an old photo, write a few words of your own. A family tree you can hear.
+- **Listening has the screen to itself:** the question, Play and the thread. Marks, words, the photo and the rest wait under one quiet line, or until the story has been heard to the end.
+- Mark a moment ("the train story") and it becomes a knot in the thread, in the app, on the exported page and in the book. Add an old photo, write a few words of your own. A family tree you can hear.
 - **Take a story back:** it waits seven days, then sound and words are gone, and old copies cannot bring it back. If a copy you join had taken a story out, yours is not destroyed: it moves to the same place, the app names it, and you can bring it back.
 - For Magahi, Maithili, Bhojpuri, Santali and any tongue: nothing is transcribed or "cleaned". The voice is the record.
 
@@ -34,7 +35,7 @@ The app has not been used on a real phone or by a real person yet.*
 
 Every file is read back before the app says the copy is made. Another phone can join such a copy to its own.
 
-![Four pages of the printed book: a cover sewn of one small patch for each story, then each story on its own patch with its number, the question and her voice as stitches](docs/pictures/book.jpg)
+![Four pages of the printed book: a cover sewn of one patch for each story, then each story on its own patch with its number, the question and her voice as stitches](docs/pictures/book.jpg)
 
 *The book, with made-up people and a made-up voice.*
 
