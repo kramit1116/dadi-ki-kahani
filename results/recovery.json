@@ -1,21 +1,21 @@
 {
  "killed": {
-  "clock_seconds": 26.6,
-  "on_disk_before_seconds": 27.31,
-  "kept_seconds": 27.353,
-  "grew_with_screen_off_bytes": 247078
+  "clock_seconds": 27.1,
+  "on_disk_before_seconds": 27.63,
+  "kept_seconds": 27.678,
+  "grew_with_screen_off_bytes": 247363
  },
  "call": {
-  "elapsed_seconds": 48.9,
-  "kept_seconds": 30.928,
+  "elapsed_seconds": 56.8,
+  "kept_seconds": 35.665,
   "bytes_written_during_call": 0,
   "marks": 1,
   "call_was_answered": true
  },
  "power_cut": {
   "clock_seconds": 30.0,
-  "on_disk_before_seconds": 30.51,
-  "kept_seconds": 29.953,
+  "on_disk_before_seconds": 30.79,
+  "kept_seconds": 29.93,
   "presses_to_record_again": 1,
   "records_again": true
  }

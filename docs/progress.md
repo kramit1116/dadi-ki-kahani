@@ -40,3 +40,5 @@ All core and session tests pass. CI not run for these (core and session work); p
 Polish (2026-12-27): all ten of the Experience list and the small things of the rechecks (a brought-back story stays,
 dates in words, the cover fills for any number of stories, impossible times refused). Questions that could be answered
 with yes or no are turned; their Hindi is new and unchecked. Core and session tests pass; screens, book and page looked at.
+CI run 52050784828 (2026-12-27, `0629462`) is green: release build, lint and the on-phone checks on the polish.
+`results/recovery.json` and the README table are from this run. The pictures could not be downloaded here. Next: final.
