@@ -30,3 +30,8 @@ Recheck 1 (2026-12-26): finding 13 fixed and tested. "They said no" deletes at o
 today; anything more is asked about and goes to the drawer. An unanswered asking is no longer counted as a story.
 Left for polish: a story brought back after a join goes into the drawer again when that copy is joined again.
 Not done: the Experience list (polish).
+CI on 2026-12-27: run 52033985174 (`7dc4b5c`) passed lint, the on-phone test, the kill and the call; the recording begun
+straight after the power cut never started. Likeliest cause, not proven: Android redrew the page after the restart and
+the press was lost (no microphone was opened, no error logged). `ci/phone.py` now waits for a still screen, presses
+again if nothing was written, and records how often. Run 52035759844 (`2dc1211`) is green, first press each time.
+Finding 14 closed. Next: recheck.
