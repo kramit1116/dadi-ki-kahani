@@ -40,6 +40,10 @@ object Stitches {
         return out
     }
 
+    /** Which of `stitches` drawn stitches the knot for a moment at `ms` of `length` sits on. */
+    fun knot(ms: Long, length: Long, stitches: Int): Int =
+        if (length <= 0 || stitches <= 0) 0 else (ms.toDouble() / length * stitches).toInt().coerceIn(0, stitches - 1)
+
     fun encode(levels: ByteArray): String = java.util.Base64.getEncoder().encodeToString(levels)
     fun decode(text: String): ByteArray = runCatching { java.util.Base64.getDecoder().decode(text) }.getOrDefault(ByteArray(0))
 }

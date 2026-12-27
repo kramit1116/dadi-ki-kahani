@@ -12,6 +12,19 @@ private fun esc(s: String) = buildString {
     for (c in s) when (c) { '&' -> append("&amp;"); '<' -> append("&lt;"); '>' -> append("&gt;"); '"' -> append("&quot;"); '\'' -> append("&#39;"); else -> append(c) }
 }
 
+private val MONTHS_HI = listOf("जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्तूबर", "नवंबर", "दिसंबर")
+private val MONTHS_EN = listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+
+/** "2026-11-14" as people say it: "14 नवंबर 2026". What is not a date stays as it was written. */
+fun sayDate(iso: String, hindi: Boolean): String {
+    val (year, month, day) = Regex("(\\d{4})-(\\d\\d)-(\\d\\d)").matchEntire(iso)?.destructured ?: return iso
+    val name = (if (hindi) MONTHS_HI else MONTHS_EN).getOrNull(month.toInt() - 1) ?: return iso
+    return "${day.toInt()} $name $year"
+}
+
+/** Both languages, for the page and the book. */
+fun sayDateBoth(iso: String) = sayDate(iso, true).let { if (it == iso) iso else "$it (${sayDate(iso, false)})" }
+
 fun clock(ms: Long): String = "%d:%02d".format(java.util.Locale.ROOT, ms / 60000, ms / 1000 % 60)
 
 /** Each speaker has one thread and one cloth, given out in the order they first appear. */
@@ -31,6 +44,12 @@ fun stitchPath(heights: FloatArray, per: Int): String = buildString {
     }
 }
 
+/** A knot in the thread where each mark is. */
+private fun knots(s: Story, stitches: Int): String = s.marks.joinToString("") { m ->
+    val i = Stitches.knot(m.ms, s.ms, stitches)
+    "<circle class=\"knot\" cx=\"${8 + (i % PER) * 6 + 1}\" cy=\"${18 + i / PER * 34}\" r=\"4.5\"/>"
+}
+
 private const val PER = 48
 /** However long the story, its patch stays this small and its player in reach. */
 private const val ROWS = 6
@@ -48,14 +67,14 @@ private fun patch(c: Quilt, s: Story): String = buildString {
     val hi = if (s.consent) "पहले पूछा" else s.questionHi.ifEmpty { "उन्होंने बस बोलना शुरू किया" }
     val en = if (s.consent) "First, we asked" else s.questionEn.ifEmpty { "They just began to talk" }
     append("<h3><span lang=\"hi\">${esc(hi)}</span><span class=\"en\" lang=\"en\">${esc(en)}</span></h3>")
-    val who = listOf(person?.name.orEmpty(), person?.language.orEmpty(), s.told, clock(s.ms), if (s.was.isEmpty()) "" else "was ${s.was}").filter { it.isNotEmpty() }
+    val who = listOf(person?.name.orEmpty(), person?.language.orEmpty(), sayDateBoth(s.told), clock(s.ms), if (s.was.isEmpty()) "" else "was ${s.was}").filter { it.isNotEmpty() }
     append("<p class=\"who\">${who.joinToString(" · ", transform = ::esc)}</p>")
     s.photo?.let { append("<img src=\"photos/$it\" alt=\"${esc("फ़ोटो · photo: ${s.number}")}\" loading=\"lazy\">") }
     append("<audio controls preload=\"none\" src=\"$file\" aria-label=\"${esc("${if (s.consent) 0 else s.number}. ${person?.name.orEmpty()}: $hi")}\"></audio>")
     append("<p class=\"file\"><a href=\"$file\">$file</a></p>")
     if (levels.isNotEmpty()) {
         val d = stitchPath(heights, PER)
-        append("<div class=\"cloth\"><svg viewBox=\"0 0 ${PER * 6 + 12} ${rows * 34}\" data-n=\"${heights.size}\" data-per=\"$PER\" aria-hidden=\"true\" focusable=\"false\"><path class=\"chalk\" d=\"$d\"/><path class=\"thread\" d=\"$d\"/></svg></div>")
+        append("<div class=\"cloth\"><svg viewBox=\"0 0 ${PER * 6 + 12} ${rows * 34}\" data-n=\"${heights.size}\" data-per=\"$PER\" aria-hidden=\"true\" focusable=\"false\"><path class=\"chalk\" d=\"$d\"/><path class=\"thread\" d=\"$d\"/>${knots(s, heights.size)}</svg></div>")
     }
     if (s.marks.isNotEmpty()) {
         append("<ul class=\"marks\">")
@@ -137,6 +156,7 @@ svg{display:block;width:100%}
 path{fill:none;stroke-width:2.1;stroke-linecap:round}
 .chalk{stroke:#b9a27a;display:none}
 .thread{stroke:var(--dye);stroke-width:2.4}
+.knot{fill:var(--dye);stroke:var(--cloth);stroke-width:2}
 .sewing .chalk{display:inline}
 .sewing .thread{clip-path:var(--done,inset(0 100% 100% 0))}
 audio{display:block;width:100%;min-height:48px}

@@ -55,6 +55,8 @@ data class Story(
     val why: String = "",
     /** On the asking: when "they said yes" was answered. It counts only if no "they said no" came after. */
     val answered: Long = 0,
+    /** Brought back after a joined copy had taken it out: joining must not put it away again. */
+    val stays: Boolean = false,
 )
 
 /** Why a story stays on this phone. */
@@ -70,6 +72,8 @@ data class Quilt(
     val same: Map<String, String> = emptyMap(),
     /** Who has said no, and when. It is stronger than every yes given before it, also one that arrives in an old copy. */
     val no: Map<String, Long> = emptyMap(),
+    /** Pairs the family has said are two different people, so that they are not asked again. See [apartKey]. */
+    val apart: Set<String> = emptySet(),
 ) {
     fun person(id: String) = people.firstOrNull { it.id == id }
     fun story(id: String) = stories.firstOrNull { it.id == id }
@@ -91,6 +95,8 @@ data class Quilt(
         val last = stories.filter { it.person == person && it.consent }.maxOfOrNull { it.answered } ?: 0L
         return copy(no = no + (person to maxOf(now, last + 1, (no[person] ?: 0L) + 1)))
     }
+    fun twoPeople(a: String, b: String) = copy(apart = apart + apartKey(a, b))
+
     fun nextNumber(): Int = maxOf(stories.maxOfOrNull { it.number } ?: 0, removed.values.maxOrNull() ?: 0) + 1
 
     fun with(story: Story) = copy(stories = stories.filter { it.id != story.id } + story)
@@ -129,6 +135,11 @@ data class Quilt(
     fun photos(): List<String> = (people.mapNotNull { it.photo } + stories.mapNotNull { it.photo }).distinct().sorted()
 }
 
+fun apartKey(a: String, b: String) = if (a < b) "$a|$b" else "$b|$a"
+
+/** Later than any clock will say. A time beyond it is damage, and would leave no room for a yes after a no. */
+const val FAR = 1_000_000_000_000_000L
+
 /** A story told before anyone said who was telling it. It stays on the phone until somebody does. */
 const val NOBODY = "nobody"
 
@@ -152,7 +163,7 @@ fun Person.json() = map(
 fun Story.json() = map(
     "id" to id, "number" to number, "person" to person, "consent" to consent, "question" to questionId, "hi" to questionHi, "en" to questionEn,
     "told" to told, "ms" to ms, "words" to words, "also" to also, "marks" to marks.map { map("ms" to it.ms, "label" to it.label).apply { putIfAbsent("ms", 0L) } },
-    "photo" to photo, "private" to private, "out" to out, "was" to was, "chosen" to chosen, "changed" to changed, "agreed" to agreed, "answered" to answered, "why" to why, "stitches" to stitches,
+    "photo" to photo, "private" to private, "out" to out, "was" to was, "chosen" to chosen, "changed" to changed, "agreed" to agreed, "answered" to answered, "why" to why, "stays" to stays, "stitches" to stitches,
 )
 
 fun Quilt.json(): String = Json.write(
@@ -164,6 +175,7 @@ fun Quilt.json(): String = Json.write(
         "removed" to removed.toSortedMap().toMap(LinkedHashMap()),
         "same" to same.toSortedMap().toMap(LinkedHashMap()),
         "no" to no.toSortedMap().toMap(LinkedHashMap()),
+        "apart" to apart.sorted(),
     ),
 ) + "\n"
 
@@ -193,12 +205,17 @@ fun readCollection(text: String): Quilt {
             id(s.text("id")), s.int("number") ?: 0, id(s.text("person")), s["consent"] == true, s.text("question"), s.text("hi"), s.text("en"),
             s.text("told"), s.long("ms"), s.text("stitches"), s.text("words"), s.texts("also"),
             s.objects("marks").map { Mark(it.long("ms").coerceAtLeast(0), it.text("label")) }, photo(s),
-            s["private"] == true, s.long("out"), s.text("was"), s["chosen"] == true, s.long("changed"), s["agreed"] == true, s.text("why"), s.long("answered"),
-        ).also { if (it.number < 0 || it.number > 100_000 || (it.number == 0) != it.consent) throw Json.Bad("bad number") }
+            s["private"] == true, s.long("out"), s.text("was"), s["chosen"] == true, s.long("changed"), s["agreed"] == true, s.text("why"), s.long("answered"), s["stays"] == true,
+        ).also {
+            if (it.number < 0 || it.number > 100_000 || (it.number == 0) != it.consent) throw Json.Bad("bad number")
+            if (it.answered > FAR) throw Json.Bad("bad time")
+        }
     }
     if (people.map { it.id }.toSet().size != people.size || stories.map { it.id }.toSet().size != stories.size) throw Json.Bad("an id twice")
     val removed = (root["removed"] as? Map<*, *>).orEmpty().entries.associate { id(it.key as String) to ((it.value as? Long)?.toInt() ?: 0).coerceIn(0, 100_000) }
     val same = (root["same"] as? Map<*, *>).orEmpty().entries.associate { id(it.key as String) to id(it.value as? String ?: "") }
     val no = (root["no"] as? Map<*, *>).orEmpty().entries.associate { id(it.key as String) to ((it.value as? Long) ?: 0L).coerceAtLeast(0) }
-    return Quilt(root.text("name"), people, stories, removed, same, no)
+    if (no.values.any { it > FAR }) throw Json.Bad("bad time")
+    val apart = root.texts("apart").map { pair -> pair.split('|').also { if (it.size != 2) throw Json.Bad("bad pair") }.let { apartKey(id(it[0]), id(it[1])) } }
+    return Quilt(root.text("name"), people, stories, removed, same, no, apart.toSet())
 }

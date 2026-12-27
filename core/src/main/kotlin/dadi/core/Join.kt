@@ -45,7 +45,7 @@ object Join {
         val takenOut = ArrayList<Story>()
         for (s in mine.stories) {
             var kept = s.copy(person = stands(s.person))
-            if (s.id in theirs.removed && s.out == 0L) {
+            if (s.id in theirs.removed && s.out == 0L && !s.stays) {
                 kept = kept.copy(out = now, why = from.ifBlank { "-" })
                 takenOut.add(kept)
             }
@@ -55,7 +55,7 @@ object Join {
         var fresh = 0
         for (s in theirs.stories.sortedWith(compareBy({ it.told }, { it.number }, { it.id }))) {
             if (s.id in removed) continue
-            val t = s.copy(person = stands(s.person))
+            val t = s.copy(person = stands(s.person), stays = false)
             val had = stories[s.id]
             if (had != null) {
                 stories[s.id] = story(had, t)
@@ -71,7 +71,10 @@ object Join {
             taken.add(number)
             stories[s.id] = t.copy(number = number, was = was)
         }
-        val joined = Quilt(mine.name.ifEmpty { theirs.name }, people.values.toList(), stories.values.toList(), removed, same, no)
+        // "These are two" is remembered too; a pair that has since been made one needs no memory.
+        val apart = (mine.apart + theirs.apart).map { it.split('|') }.map { (a, b) -> stands(a) to stands(b) }
+            .filter { (a, b) -> a != b }.map { (a, b) -> apartKey(a, b) }.toSet()
+        val joined = Quilt(mine.name.ifEmpty { theirs.name }, people.values.toList(), stories.values.toList(), removed, same, no, apart)
         val silenced = joined.people.filter { p -> joined.consentOf(p.id) == null && mine.people.any { stands(it.id) == p.id && mine.consentOf(it.id) != null } && p.id in no }
         return Report(joined, theirs.stories.count { it.id !in removed }, fresh, people.size - mine.people.size, takenOut, silenced)
     }
@@ -88,7 +91,7 @@ object Join {
 
     /** For words changed on both sides the later one stands and the other is kept beside it. */
     private fun story(a: Story, b: Story): Story {
-        fun key(s: Story) = Json.write(s.copy(number = 0, was = "", also = emptyList(), marks = emptyList(), private = false, out = 0, agreed = false, answered = 0, why = "").json())
+        fun key(s: Story) = Json.write(s.copy(number = 0, was = "", also = emptyList(), marks = emptyList(), private = false, out = 0, agreed = false, answered = 0, why = "", stays = false).json())
         val (win, lose) = if (compareValuesBy(a, b, { it.changed }, ::key) >= 0) a to b else b to a
         val words = win.words
         return win.copy(
@@ -97,7 +100,7 @@ object Join {
             marks = (a.marks + b.marks).distinct().sortedWith(compareBy({ it.ms }, { it.label })),
             photo = win.photo ?: lose.photo,
             // Keeping it to oneself, and wanting it gone, are this phone's wishes.
-            private = a.private, out = a.out, why = a.why,
+            private = a.private, out = a.out, why = a.why, stays = a.stays,
             // A yes to the asking holds wherever it was given; for the rest this phone decides.
             agreed = a.agreed || (a.consent && b.agreed),
             answered = if (a.consent) maxOf(a.answered, if (b.agreed) b.answered else 0L) else a.answered,
@@ -119,6 +122,7 @@ object Join {
             },
             stories = c.stories.map { if (it.person == drop) it.copy(person = keep) else it },
             same = same,
+            apart = c.apart.map { it.split('|') }.map { (x, y) -> swap(x) to swap(y) }.filter { (x, y) -> x != y }.map { (x, y) -> apartKey(x, y) }.toSet(),
             // Either of the two names having said no holds for the one person.
             no = c.no[drop]?.let { c.no - drop + (keep to maxOf(it, c.no[keep] ?: 0L)) } ?: c.no,
         )
@@ -135,7 +139,7 @@ object Join {
             if (a.woman != null && b.woman != null && a.woman != b.woman) continue
             val name = plain(a.name).isNotEmpty() && plain(a.name) == plain(b.name)
             val call = a.born != null && a.born == b.born && plain(a.call).isNotEmpty() && plain(a.call) == plain(b.call)
-            if (name || call) out.add(a to b)
+            if ((name || call) && apartKey(a.id, b.id) !in c.apart) out.add(a to b)
         }
         return out
     }
