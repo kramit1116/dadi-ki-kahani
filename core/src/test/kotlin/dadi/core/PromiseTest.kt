@@ -32,6 +32,60 @@ class PromiseTest {
         assertTrue(v.load().forCopies().stories.isEmpty())
     }
 
+    /** A collection where the yes was taken back, and the copy made while it still stood. */
+    private fun refused(): Pair<Quilt, Quilt> {
+        val v = Vault(tmp())
+        family(v, "Sita", "sita", 2)
+        val old = v.load().forCopies()
+        v.change { c -> c.saidNo("sita", 2_000).let { q -> q.copy(stories = q.stories.map { it.copy(out = 2_000, agreed = false) }) } }
+        return v.load() to old
+    }
+
+    private fun Quilt.broughtBack() = copy(stories = stories.map { it.copy(out = 0) })
+
+    @Test fun anOlderCopyDoesNotTurnANoIntoAYes() {
+        val (mine, old) = refused()
+        val joined = Join.into(mine, old).collection
+        assertNull(joined.broughtBack().consentOf("sita"))
+        assertTrue(joined.broughtBack().forCopies().stories.isEmpty())
+        assertEquals("sita-yes", joined.broughtBack().unanswered("sita")!!.id)
+        // A story of theirs that this phone never had is held too.
+        val extra = old.with(Story(id = "other", number = 9, person = "sita", agreed = true))
+        assertEquals(Held.NO_YES, Join.into(mine, extra).collection.let { it.held(it.story("other")!!) })
+    }
+
+    @Test fun joinedTheOtherWayRoundTheNoStillHolds() {
+        val (mine, old) = refused()
+        // The other phone still has everything as it was; my copy carries the no and none of her stories.
+        val copy = readCollection(mine.forCopies().json())
+        assertEquals(mine.no, copy.no)
+        val report = Join.into(old, copy)
+        assertEquals(listOf("sita"), report.saidNo.map { it.id })
+        assertNull(report.collection.consentOf("sita"))
+        assertTrue(report.collection.forCopies().stories.isEmpty())
+        // And writing and reading it keeps that.
+        assertTrue(readCollection(report.collection.json()).forCopies().stories.isEmpty())
+    }
+
+    @Test fun aYesGivenAfterTheNoCounts() {
+        val (mine, old) = refused()
+        // On another phone she was asked again, later, and said yes.
+        val later = old.copy(stories = emptyList()).with(Story(id = "again", number = 0, person = "sita", consent = true)).saidYes("again", 3_000)
+        for (joined in listOf(Join.into(mine, later).collection, Join.into(later, mine).collection)) {
+            assertEquals("again", joined.consentOf("sita")!!.id)
+        }
+        // The same when it is answered here, even by a phone whose clock is behind.
+        val here = mine.broughtBack().saidYes("sita-yes", 500)
+        assertEquals("sita-yes", here.consentOf("sita")!!.id)
+        assertEquals(3, Join.into(here, old).collection.forCopies().stories.size)
+    }
+
+    @Test fun twoFoundToBeOneKeepTheNo() {
+        val (mine, _) = refused()
+        val two = mine.with(Person("dadi", "Sita"))
+        assertEquals(2_000L, Join.onePerson(two, "dadi", "sita").no["dadi"])
+    }
+
     @Test fun aSoundThatCannotBeFinishedIsKeptAndCanBeFinishedLater() {
         val v = Vault(tmp())
         val rec = v.record(Story(id = "long", number = 0, person = "sita"))

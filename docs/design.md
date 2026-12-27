@@ -194,6 +194,7 @@ Where the build differs from the plan above:
 - **Saving the list:** no journal. The list is replaced whole and the copy before it is kept; if both are unreadable, a new list is made from the sound files.
 - **A phone call:** the recording goes on by itself when the call ends, with a mark. Waiting for a touch could lose the rest of a story if the phone lay face down.
 - **तुम or आप:** always आप. What is chosen for each person is the verb form (थे or थीं).
+- **A no is stronger than an older yes.** It is written down, for the person, with its time, and travels in copies; only a yes answered later counts. So an old copy joined back changes nothing. If another phone's copy holds a yes that is *newer* than the no (somebody asked her again there, and she agreed), that later answer stands: it is what she said last. A yes answered on the phone that holds the no always counts as later, whatever its clock says. Between two phones the clocks are trusted.
 - **One touch to record** stores the story under nobody; it goes into no copy until somebody says who spoke, and they are then asked.
 - **A person who is gone** has no recording of what others tell about them; touching them in the tree says to ask the others.
 - **Not built:** square codes with a web address, a photo as the question itself.

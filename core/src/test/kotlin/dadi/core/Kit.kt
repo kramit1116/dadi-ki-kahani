@@ -21,7 +21,7 @@ fun Vault.tell(person: String, id: String = newId(), consent: Boolean = false, q
     rec.close()
     val story = finish(id)!!
     // The family's answer to the asking.
-    if (consent) change { c -> c.with(c.story(id)!!.copy(agreed = true)) }
+    if (consent) change { c -> c.saidYes(id, 1_000) }
     return load().story(story.id)!!
 }
 

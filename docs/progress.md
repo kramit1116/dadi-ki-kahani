@@ -35,3 +35,6 @@ straight after the power cut never started. Likeliest cause, not proven: Android
 the press was lost (no microphone was opened, no error logged). `ci/phone.py` now waits for a still screen, presses
 again if nothing was written, and records how often. Run 52035759844 (`2dc1211`) is green, first press each time.
 Finding 14 closed. Next: recheck.
+Recheck 2 (2026-12-27): 15 fixed (a no is recorded as `Quilt.no`, a yes carries `Story.answered`; tests in both join
+orders and with a newer yes) and 16 fixed (a refused asking goes at once on any day; the count leaves out the drawer).
+All core and session tests pass. CI not run for these (core and session work); push once at the end of polish.

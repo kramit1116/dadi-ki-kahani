@@ -433,6 +433,7 @@ class MainActivity : Activity() {
         val name = quilt.person(s.person)?.name.orEmpty()
         body.title(words.didTheyAgree)
         if (name.isNotEmpty()) body.line(words.forPerson(name))
+        if (s.person in quilt.no) body.line(words.saidNoBefore, 21, Look.MADDER, 16)
         val levels = dadi.core.Stitches.decode(s.stitches)
         if (levels.isNotEmpty() && levels.maxOf { it.toInt() and 0xff } < 110) body.line(words.faint, 21, Look.MADDER, 16)
         body.line("${clock(s.ms)}", 19)
@@ -445,7 +446,7 @@ class MainActivity : Activity() {
             }
         }
         body.big(words.saidYes, "said-yes") {
-            edit(s.id, false) { it.copy(agreed = true) }
+            change { it.saidYes(s.id, Store.now()) }
             if (quilt.stories.any { it.person == s.person && !it.consent }) { notice = words.kept; home() } else { behind.clear(); behind.add("home" to ""); show("question", s.person) }
         }
         body.act(words.saidNo, "said-no", gap = 28, colour = Look.MADDER) { saidNo(s.person) }
@@ -459,18 +460,30 @@ class MainActivity : Activity() {
     private fun saidNo(person: String) {
         val theirs = quilt.stories.filter { it.person == person }
         val told = theirs.filter { !it.consent }
-        val justNow = told.size <= 1 && theirs.all { it.told == today() && it.out == 0L && !it.agreed }
+        // An asking that never had a yes holds no story to lose, on whatever day the no comes.
+        val justNow = theirs.none { it.agreed } &&
+            (told.isEmpty() || (told.size == 1 && theirs.all { it.told == today() && it.out == 0L }))
+        val here = theirs.filter { it.out == 0L }
         fun done() { player.stop(); playingId = null; notice = words.allRight; home() }
+        /** Their no is written down, and no yes of theirs stands any more, also for a story brought back. */
+        fun refuse(how: (Quilt) -> Quilt) {
+            val now = Store.now()
+            change { q -> how(q.saidNo(person, now)) }
+        }
         if (justNow) {
+            refuse { it }
             for (s in theirs) vault.remove(s.id)
+            done()
+        } else if (here.isEmpty()) {
+            refuse { q -> q.copy(stories = q.stories.map { if (it.person != person) it else it.copy(agreed = false) }) }
             done()
         } else {
             val name = quilt.person(person)?.name.orEmpty()
-            AlertDialog.Builder(this).setMessage(words.saidNoAsk(name, told.size))
+            AlertDialog.Builder(this).setMessage(words.saidNoAsk(name, here.count { !it.consent }))
                 .setPositiveButton(words.yesTakeOut) { _, _ ->
                     // No yes of theirs stands any more, also for a story brought back.
                     val now = Store.now()
-                    change { q -> q.copy(stories = q.stories.map { if (it.person != person) it else it.copy(out = if (it.out != 0L) it.out else now, why = "", agreed = false, changed = now) }) }
+                    refuse { q -> q.copy(stories = q.stories.map { if (it.person != person) it else it.copy(out = if (it.out != 0L) it.out else now, why = "", agreed = false, changed = now) }) }
                     done()
                 }
                 .setNegativeButton(words.cancel, null).show()
@@ -854,7 +867,7 @@ class MainActivity : Activity() {
             body.line("${if (s.consent) 0 else s.number} · ${q.person(s.person)?.name.orEmpty()} · ${heading(s, q.person(s.person)?.woman)}", 21, Look.WORDS, 20)
             val days = maxOf(1, (Vault.DRAWER - (Store.now() - s.out) + 86_399_999) / 86_400_000)
             if (s.why.isNotEmpty()) body.line(words.takenBy(s.why), 18)
-            if (s.consent && s.agreed && q.consentOf(s.person) == null) body.line(words.askingAway, 19, Look.MADDER)
+            if (s.consent && q.yes(s) && q.consentOf(s.person) == null) body.line(words.askingAway, 19, Look.MADDER)
             body.line(words.goesIn(days), 18)
             body.act(words.bringBack, "back-${s.id}") { edit(s.id) { it.copy(out = 0, why = "") } }
             body.act(words.deleteNow, "delete-${s.id}", colour = Look.MADDER) {
@@ -939,6 +952,7 @@ class MainActivity : Activity() {
             val q = quilt
             for (s in report.takenOut) body.line("${if (s.consent) 0 else s.number} · ${q.person(s.person)?.name.orEmpty()} · ${heading(s, q.person(s.person)?.woman)}", 19, Look.WORDS)
         }
+        for (p in report.saidNo) body.line(words.theirNo(p.name), 19, Look.MADDER, 16)
         body.big(words.joinNow, "join-now") {
             val done = runCatching { join(vault, theirs, Store.now()) }.getOrNull()
             // What came from a copy is, by that, not only here.

@@ -6,7 +6,11 @@ package dadi.core
  */
 object Join {
     /** `takenOut` are stories of this phone that their copy had taken out: they wait in the drawer here. */
-    data class Report(val collection: Quilt, val stories: Int, val fresh: Int, val people: Int, val takenOut: List<Story> = emptyList())
+    data class Report(
+        val collection: Quilt, val stories: Int, val fresh: Int, val people: Int, val takenOut: List<Story> = emptyList(),
+        /** Had a yes here; a no written in their copy is later than it. */
+        val saidNo: List<Person> = emptyList(),
+    )
 
     fun into(mine: Quilt, theirs: Quilt, from: String = theirs.name, now: Long = System.currentTimeMillis()): Report {
         val same = LinkedHashMap<String, String>()
@@ -23,6 +27,10 @@ object Join {
         // A number that is only theirs means nothing here, but the story must stay out. A story that is on
         // this phone is never destroyed by somebody else's copy: it goes into the drawer, where it can be seen.
         for (id in theirs.removed.keys) if (mine.story(id) == null) removed.putIfAbsent(id, 0)
+
+        // A no is never lost by joining; of two, the later stands.
+        val no = LinkedHashMap<String, Long>()
+        for ((id, at) in mine.no.entries + theirs.no.entries) no[stands(id)] = maxOf(at, no[stands(id)] ?: 0L)
 
         val people = LinkedHashMap<String, Person>()
         for (p in mine.people + theirs.people) {
@@ -63,8 +71,9 @@ object Join {
             taken.add(number)
             stories[s.id] = t.copy(number = number, was = was)
         }
-        val joined = Quilt(mine.name.ifEmpty { theirs.name }, people.values.toList(), stories.values.toList(), removed, same)
-        return Report(joined, theirs.stories.count { it.id !in removed }, fresh, people.size - mine.people.size, takenOut)
+        val joined = Quilt(mine.name.ifEmpty { theirs.name }, people.values.toList(), stories.values.toList(), removed, same, no)
+        val silenced = joined.people.filter { p -> joined.consentOf(p.id) == null && mine.people.any { stands(it.id) == p.id && mine.consentOf(it.id) != null } && p.id in no }
+        return Report(joined, theirs.stories.count { it.id !in removed }, fresh, people.size - mine.people.size, takenOut, silenced)
     }
 
     private fun person(a: Person, b: Person): Person {
@@ -79,7 +88,7 @@ object Join {
 
     /** For words changed on both sides the later one stands and the other is kept beside it. */
     private fun story(a: Story, b: Story): Story {
-        fun key(s: Story) = Json.write(s.copy(number = 0, was = "", also = emptyList(), marks = emptyList(), private = false, out = 0, agreed = false, why = "").json())
+        fun key(s: Story) = Json.write(s.copy(number = 0, was = "", also = emptyList(), marks = emptyList(), private = false, out = 0, agreed = false, answered = 0, why = "").json())
         val (win, lose) = if (compareValuesBy(a, b, { it.changed }, ::key) >= 0) a to b else b to a
         val words = win.words
         return win.copy(
@@ -91,6 +100,7 @@ object Join {
             private = a.private, out = a.out, why = a.why,
             // A yes to the asking holds wherever it was given; for the rest this phone decides.
             agreed = a.agreed || (a.consent && b.agreed),
+            answered = if (a.consent) maxOf(a.answered, if (b.agreed) b.answered else 0L) else a.answered,
         )
     }
 
@@ -109,6 +119,8 @@ object Join {
             },
             stories = c.stories.map { if (it.person == drop) it.copy(person = keep) else it },
             same = same,
+            // Either of the two names having said no holds for the one person.
+            no = c.no[drop]?.let { c.no - drop + (keep to maxOf(it, c.no[keep] ?: 0L)) } ?: c.no,
         )
     }
 

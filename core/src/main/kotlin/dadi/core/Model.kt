@@ -53,6 +53,8 @@ data class Story(
     val agreed: Boolean = false,
     /** In the drawer because a joined copy had taken it out: whose copy, or "-". */
     val why: String = "",
+    /** On the asking: when "they said yes" was answered. It counts only if no "they said no" came after. */
+    val answered: Long = 0,
 )
 
 /** Why a story stays on this phone. */
@@ -66,13 +68,29 @@ data class Quilt(
     val removed: Map<String, Int> = emptyMap(),
     /** Two people found to be one: the dropped id and the one that stands for both. */
     val same: Map<String, String> = emptyMap(),
+    /** Who has said no, and when. It is stronger than every yes given before it, also one that arrives in an old copy. */
+    val no: Map<String, Long> = emptyMap(),
 ) {
     fun person(id: String) = people.firstOrNull { it.id == id }
     fun story(id: String) = stories.firstOrNull { it.id == id }
+    /** A yes to this asking that no later no has taken back. */
+    fun yes(asking: Story) = asking.agreed && asking.answered > (no[asking.person] ?: -1L)
     /** The asking to which they said yes. Only this opens the questions. */
-    fun consentOf(person: String) = stories.firstOrNull { it.person == person && it.consent && it.agreed && it.out == 0L }
-    /** An asking that was recorded and never answered. */
-    fun unanswered(person: String) = stories.filter { it.person == person && it.consent && !it.agreed && it.out == 0L }.maxByOrNull { it.told }
+    fun consentOf(person: String) = stories.firstOrNull { it.person == person && it.consent && it.out == 0L && yes(it) }
+    /** An asking that was recorded and has no answer that counts. */
+    fun unanswered(person: String) = stories.filter { it.person == person && it.consent && it.out == 0L && !yes(it) }.maxByOrNull { it.told }
+
+    /** "They said yes", answered here and now. It comes after any no written down here, whatever the clock says. */
+    fun saidYes(id: String, now: Long): Quilt {
+        val s = story(id) ?: return this
+        return with(s.copy(agreed = true, answered = maxOf(now, (no[s.person] ?: -1L) + 1), changed = now))
+    }
+
+    /** "They said no", here and now: after every yes of theirs that is known here. */
+    fun saidNo(person: String, now: Long): Quilt {
+        val last = stories.filter { it.person == person && it.consent }.maxOfOrNull { it.answered } ?: 0L
+        return copy(no = no + (person to maxOf(now, last + 1, (no[person] ?: 0L) + 1)))
+    }
     fun nextNumber(): Int = maxOf(stories.maxOfOrNull { it.number } ?: 0, removed.values.maxOrNull() ?: 0) + 1
 
     fun with(story: Story) = copy(stories = stories.filter { it.id != story.id } + story)
@@ -86,7 +104,7 @@ data class Quilt(
 
     /** What goes into a copy. */
     fun forCopies(): Quilt {
-        val yes = stories.filter { it.consent && it.agreed && it.out == 0L }.map { it.person }.toSet()
+        val yes = stories.filter { it.consent && it.out == 0L && yes(it) }.map { it.person }.toSet()
         return copy(stories = stories.filter { held(it, yes) == null })
     }
 
@@ -96,7 +114,7 @@ data class Quilt(
     private fun held(s: Story, yes: Set<String>): Held? = when {
         s.out != 0L -> Held.OUT
         s.person == NOBODY -> Held.NOBODY
-        !s.agreed && (s.consent || s.person !in yes) -> Held.NO_YES
+        !(if (s.consent) yes(s) else s.person in yes || (s.agreed && s.person !in no)) -> Held.NO_YES
         s.private -> Held.PRIVATE
         else -> null
     }
@@ -134,7 +152,7 @@ fun Person.json() = map(
 fun Story.json() = map(
     "id" to id, "number" to number, "person" to person, "consent" to consent, "question" to questionId, "hi" to questionHi, "en" to questionEn,
     "told" to told, "ms" to ms, "words" to words, "also" to also, "marks" to marks.map { map("ms" to it.ms, "label" to it.label).apply { putIfAbsent("ms", 0L) } },
-    "photo" to photo, "private" to private, "out" to out, "was" to was, "chosen" to chosen, "changed" to changed, "agreed" to agreed, "why" to why, "stitches" to stitches,
+    "photo" to photo, "private" to private, "out" to out, "was" to was, "chosen" to chosen, "changed" to changed, "agreed" to agreed, "answered" to answered, "why" to why, "stitches" to stitches,
 )
 
 fun Quilt.json(): String = Json.write(
@@ -145,6 +163,7 @@ fun Quilt.json(): String = Json.write(
         "stories" to stories.sortedWith(compareBy({ it.number }, { it.id })).map { it.json() },
         "removed" to removed.toSortedMap().toMap(LinkedHashMap()),
         "same" to same.toSortedMap().toMap(LinkedHashMap()),
+        "no" to no.toSortedMap().toMap(LinkedHashMap()),
     ),
 ) + "\n"
 
@@ -174,11 +193,12 @@ fun readCollection(text: String): Quilt {
             id(s.text("id")), s.int("number") ?: 0, id(s.text("person")), s["consent"] == true, s.text("question"), s.text("hi"), s.text("en"),
             s.text("told"), s.long("ms"), s.text("stitches"), s.text("words"), s.texts("also"),
             s.objects("marks").map { Mark(it.long("ms").coerceAtLeast(0), it.text("label")) }, photo(s),
-            s["private"] == true, s.long("out"), s.text("was"), s["chosen"] == true, s.long("changed"), s["agreed"] == true, s.text("why"),
+            s["private"] == true, s.long("out"), s.text("was"), s["chosen"] == true, s.long("changed"), s["agreed"] == true, s.text("why"), s.long("answered"),
         ).also { if (it.number < 0 || it.number > 100_000 || (it.number == 0) != it.consent) throw Json.Bad("bad number") }
     }
     if (people.map { it.id }.toSet().size != people.size || stories.map { it.id }.toSet().size != stories.size) throw Json.Bad("an id twice")
     val removed = (root["removed"] as? Map<*, *>).orEmpty().entries.associate { id(it.key as String) to ((it.value as? Long)?.toInt() ?: 0).coerceIn(0, 100_000) }
     val same = (root["same"] as? Map<*, *>).orEmpty().entries.associate { id(it.key as String) to id(it.value as? String ?: "") }
-    return Quilt(root.text("name"), people, stories, removed, same)
+    val no = (root["no"] as? Map<*, *>).orEmpty().entries.associate { id(it.key as String) to ((it.value as? Long) ?: 0L).coerceAtLeast(0) }
+    return Quilt(root.text("name"), people, stories, removed, same, no)
 }

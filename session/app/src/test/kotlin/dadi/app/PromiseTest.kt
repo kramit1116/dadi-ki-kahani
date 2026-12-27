@@ -149,6 +149,53 @@ class PromiseTest {
         assertTrue(vault.audio.listFiles().orEmpty().isEmpty())
     }
 
+    @Test fun joiningACopyFromBeforeTheNoBringsNoYesBack() {
+        family()
+        val old = File(app.cacheDir, "old").apply { deleteRecursively() }
+        dadi.core.export(vault, vault.load(), Store.fonts(app), dadi.core.folderSink(old))
+        val a = open()
+        a.storiesWaitingForAYes()
+        a.tap("yes-sita"); a.tap("said-no")
+        dialog().getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick(); idle()
+        dadi.core.join(vault, dadi.core.open(old))
+        a.go("home")
+        a.tap("drawer"); a.tap("back-yes"); a.tap("back-rain")
+        assertTrue(vault.load().forCopies().stories.none { it.person == "sita" })
+        a.go("home")
+        a.tap("sit-sita")
+        assertEquals("agreed", a.page)
+        assertTrue(a.words(), a.words().contains("इन्होंने मना किया था"))
+        a.shot("promise-said-no-before")
+        a.tap("said-yes")
+        assertTrue(vault.load().forCopies().stories.any { it.id == "rain" })
+    }
+
+    @Test fun aRefusedAskingGoesAtOnceAlsoTheNextDay() {
+        sita()
+        val a = open()
+        a.askAndStop()
+        a.go("home")
+        val day = System.currentTimeMillis() + 2 * 86_400_000
+        Store.now = { day }
+        a.tap("yes-sita")
+        a.tap("said-no")
+        assertEquals("home", a.page)
+        assertTrue(vault.load().stories.isEmpty())
+        assertTrue(vault.audio.listFiles().orEmpty().isEmpty())
+        assertTrue("sita" in vault.load().no)
+    }
+
+    @Test fun theNumberSaidDoesNotCountWhatIsAlreadyInTheDrawer() {
+        family()
+        val a = open()
+        a.go("story", "train"); a.tap("take-out")
+        dialog().getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick(); idle()
+        a.go("ask", "sita")
+        a.tap("said-no")
+        val asked = shadowOf(dialog()).message.toString()
+        assertTrue(asked, asked.contains("सीता देवी की 1 कहानी"))
+    }
+
     @Test fun anAnswerThatIsMissingIsAskedForAndIsNotCountedAsAStory() {
         sita()
         val a = open()
