@@ -55,8 +55,8 @@
    [
     "घर में कौन-सा जानवर था, और उसका नाम क्या था?",
     "Which animal lived with you, and what was it called?",
-    "उसकी कोई शरारत याद है?",
-    "Do you remember some mischief of its?"
+    "उसकी कौन-सी शरारत याद है?",
+    "What mischief of its do you remember?"
    ],
    [
     "सुबह सबसे पहले कौन-सी आवाज़ सुनाई देती थी?",
@@ -65,8 +65,8 @@
     "What did you do when you heard it?"
    ],
    [
-    "कोई ऐसी पेटी या ताख था जिसे बच्चे नहीं छू सकते थे?",
-    "Was there a box or a shelf the children must not touch?",
+    "कौन-सी पेटी या ताख बच्चे नहीं छू सकते थे?",
+    "Which box or shelf were the children not to touch?",
     "उसमें निकला क्या?",
     "What turned out to be in it?"
    ],
@@ -79,8 +79,8 @@
    [
     "घर के पास कौन-सा पेड़ था?",
     "What tree stood near the house?",
-    "वह पेड़ अब भी है?",
-    "Is that tree still there?"
+    "उस पेड़ का अब क्या हाल है?",
+    "How is that tree now?"
    ],
    [
     "पड़ोस में कौन रहता था जो घर जैसा था?",
@@ -146,8 +146,8 @@
    [
     "बीमार पड़ने पर क्या खिलाया जाता था?",
     "What were you fed when you were ill?",
-    "वह अच्छा लगता था?",
-    "Did you like it?"
+    "वह आपको कैसा लगता था?",
+    "How did you like it?"
    ],
    [
     "पहली रोटी या पहला कौर किसके लिए निकलता था?",
@@ -164,8 +164,8 @@
    [
     "माँ के हाथ का कौन-सा स्वाद आज भी याद है?",
     "Which taste from your mother's hands do you still remember?",
-    "क्या वह कहीं और मिला?",
-    "Did you ever find it anywhere else?"
+    "वैसा स्वाद और कहाँ मिला?",
+    "Where else have you tasted anything like it?"
    ],
    [
     "बाज़ार से क्या कभी-कभी ही आता था?",
@@ -225,8 +225,8 @@
    [
     "सबसे पक्की सहेली या दोस्त कौन था, और आप साथ क्या करते थे?",
     "Who was your closest friend, and what did you do together?",
-    "उनसे आख़िरी बार कब मिले?",
-    "When did you last meet?"
+    "उनकी कौन-सी बात सबसे पहले याद आती है?",
+    "What comes to mind first about them?"
    ],
    [
     "किस चीज़ से डर लगता था?",
@@ -235,8 +235,8 @@
     "When did that fear go?"
    ],
    [
-    "अपना पहला खिलौना या ख़ज़ाना याद है?",
-    "Do you remember your first toy, or your first treasure?",
+    "आपका पहला खिलौना या ख़ज़ाना क्या था?",
+    "What was your first toy, or your first treasure?",
     "वह कहाँ गया?",
     "Where did it go?"
    ],
@@ -255,12 +255,12 @@
    [
     "सबसे बड़ी शरारत कौन-सी थी?",
     "What was your greatest piece of mischief?",
-    "घर में किसी को पता चला?",
-    "Did anyone at home find out?"
+    "घर में किसको पता चला?",
+    "Who at home found out?"
    ],
    [
-    "नदी, तालाब या खेत की कोई बात याद है?",
-    "What do you remember of the river, the pond or the fields?",
+    "नदी, तालाब या खेत पर आप क्या {करते थे|करती थीं}?",
+    "What did you do at the river, the pond or the fields?",
     "वहाँ किसके साथ {जाते थे|जाती थीं}?",
     "Whom did you go there with?"
    ],
@@ -273,8 +273,8 @@
    [
     "बड़े होकर क्या बनने का मन था?",
     "What did you want to be when you grew up?",
-    "यह बात किसी को बताई थी?",
-    "Did you tell anyone?"
+    "यह बात किसको बताई थी?",
+    "Whom did you tell?"
    ],
    [
     "मेले में सबसे पहले कहाँ {भागते थे|भागती थीं}?",
@@ -283,8 +283,8 @@
     "What did you bring home from it?"
    ],
    [
-    "कोई दिन जो आज भी बिलकुल साफ़ याद है?",
-    "Is there a day you can still see clearly?",
+    "कौन-सा दिन आज भी बिलकुल साफ़ दिखता है?",
+    "Which day can you still see clearly?",
     "उस दिन आसमान कैसा था?",
     "What was the sky like that day?"
    ]
@@ -344,8 +344,8 @@
     "What did you do then?"
    ],
    [
-    "कोई सफ़र जिसमें कुछ गड़बड़ हो गई?",
-    "Was there a journey where something went wrong?",
+    "किस सफ़र में गड़बड़ हो गई थी?",
+    "On which journey did something go wrong?",
     "फिर कैसे पहुँचे?",
     "How did you get there in the end?"
    ],
@@ -368,8 +368,8 @@
     "What would you do there first?"
    ],
    [
-    "कोई अजनबी जिसने रास्ते में मदद की?",
-    "Was there a stranger who helped you on the way?",
+    "रास्ते में किस अजनबी ने मदद की?",
+    "Which stranger helped you on the way?",
     "उन्होंने क्या किया?",
     "What did they do?"
    ],
@@ -382,8 +382,8 @@
    [
     "घर लौटने पर कैसा लगा?",
     "What was it like to come home?",
-    "क्या कुछ बदल गया था?",
-    "Had anything changed?"
+    "घर में क्या-क्या बदल गया था?",
+    "What had changed at home?"
    ]
   ]
  },
@@ -425,8 +425,8 @@
    [
     "सिलाई, बुनाई या कोई और हुनर, क्या बनाते थे हाथ से?",
     "What did you make with your hands?",
-    "उनमें से कुछ बचा है?",
-    "Is any of it still here?"
+    "उनमें से क्या अब भी घर में है?",
+    "What of it is still in the house?"
    ],
    [
     "पहली कमाई का क्या किया?",
@@ -528,8 +528,8 @@
    [
     "घर में किसकी बात कोई नहीं टालता था?",
     "Whose word did nobody in the house refuse?",
-    "कभी किसी ने टाली?",
-    "Did anyone ever?"
+    "उनकी बात किसने टाली, और फिर क्या हुआ?",
+    "Who once refused, and what happened then?"
    ],
    [
     "आपके भाई-बहनों में कौन कैसा था?",
@@ -562,8 +562,8 @@
     "Whom did you hear it from?"
    ],
    [
-    "कोई झगड़ा जिस पर आज हँसी आती है?",
-    "Is there a quarrel you laugh about now?",
+    "किस झगड़े पर आज हँसी आती है?",
+    "Which quarrel do you laugh about now?",
     "पहले कौन माना?",
     "Who gave in first?"
    ],
@@ -619,12 +619,12 @@
    [
     "बच्चा होने पर कौन-सा गीत गाया जाता था?",
     "What was sung when a child was born?",
-    "थोड़ा गाकर सुनाएँगे?",
-    "Will you sing a little?"
+    "उसमें से थोड़ा गाकर सुनाइए।",
+    "Sing us a little of it."
    ],
    [
-    "दीया, आग या रोशनी वाली कोई रात याद है?",
-    "Do you remember a night of lamps or bonfires?",
+    "दीये या आग की रोशनी वाली कौन-सी रात याद है?",
+    "Which night of lamps or bonfires do you remember?",
     "दीये कौन बनाता था?",
     "Who made the lamps?"
    ],
@@ -653,7 +653,7 @@
     "Who began the song?"
    ],
    [
-    "कोई व्रत या रिवाज जो आपके घर में अलग तरह से होता था?",
+    "कौन-सा व्रत या रिवाज आपके घर में अलग तरह से होता था?",
     "Which custom was done differently in your house?",
     "ऐसा क्यों?",
     "Why so?"
@@ -692,8 +692,8 @@
     "Who stood by you then?"
    ],
    [
-    "कभी बाढ़, सूखा या आग देखी?",
-    "Did you ever see flood, drought or fire?",
+    "बाढ़, सूखे या आग का कौन-सा समय याद है?",
+    "What time of flood, drought or fire do you remember?",
     "उसके बाद सबसे पहले क्या किया?",
     "What did you do first afterwards?"
    ],
@@ -710,8 +710,8 @@
     "What helped?"
    ],
    [
-    "कोई बीमारी का समय जो घर पर भारी पड़ा?",
-    "Was there an illness that weighed on the house?",
+    "किस बीमारी का समय घर पर भारी पड़ा?",
+    "Which illness weighed on the house?",
     "इलाज कौन करता था?",
     "Who did the healing?"
    ],
@@ -722,14 +722,14 @@
     "How does it feel now?"
    ],
    [
-    "कभी किसी ने साथ अन्याय किया?",
-    "Were you ever treated unjustly?",
+    "कब आपके साथ ठीक नहीं हुआ?",
+    "When were you treated unfairly?",
     "आपने क्या किया?",
     "What did you do?"
    ],
    [
-    "कोई फ़ैसला जो दूसरों ने आपके लिए लिया?",
-    "Was there a choice that others made for you?",
+    "आपके लिए कौन-सा फ़ैसला दूसरों ने लिया?",
+    "What choice did others make for you?",
     "आप होते तो क्या चुनते?",
     "What would you have chosen?"
    ],
@@ -742,30 +742,30 @@
    [
     "दुख के दिनों में क्या गाते या कहते थे?",
     "What did you sing or say in sorrow?",
-    "वह अब भी याद है?",
-    "Do you still remember it?"
+    "उसमें से क्या अब भी याद है?",
+    "How much of it do you still remember?"
    ],
    [
-    "कोई बात जिसका अफ़सोस रह गया?",
-    "Is there something you are still sorry about?",
+    "किस बात का अफ़सोस रह गया?",
+    "What are you still sorry about?",
     "उनसे अब क्या कहते?",
     "What would you say to them now?"
    ],
    [
-    "लड़ाई, दंगे या किसी डर का समय याद है?",
-    "Do you remember a time of war, riot or fear?",
+    "लड़ाई, दंगे या डर के समय घर में क्या होता था?",
+    "What happened at home in a time of war, riot or fear?",
     "घर में सब कैसे रहे?",
     "How did the household get through?"
    ],
    [
     "जब आप बहुत अकेले थे, तब क्या सहारा था?",
     "When you were very alone, what held you?",
-    "किसी को पता था?",
-    "Did anyone know?"
+    "यह किसको पता था?",
+    "Who knew?"
    ],
    [
-    "कोई नुक़सान जो बाद में भलाई निकला?",
-    "Was there a loss that turned out well?",
+    "कौन-सा नुक़सान बाद में भलाई निकला?",
+    "Which loss turned out well?",
     "कब समझ आया?",
     "When did you see it?"
    ],
@@ -819,8 +819,8 @@
     "Which is the greatest blessing?"
    ],
    [
-    "कोई गाली जो बुरी नहीं, बस मज़ेदार है?",
-    "Is there a scolding word that is not cruel, only funny?",
+    "कौन-सा डाँटने का शब्द बुरा नहीं, बस मज़ेदार है?",
+    "Which scolding word is not cruel, only funny?",
     "वह किसे कहते थे?",
     "Who got called that?"
    ],
@@ -849,8 +849,8 @@
     "What would be lost in another language?"
    ],
    [
-    "कोई शब्द जिसका मतलब एक वाक्य में भी नहीं आता?",
-    "Is there a word a whole sentence cannot explain?",
+    "किस शब्द का मतलब एक वाक्य में भी नहीं आता?",
+    "Which word can a whole sentence not explain?",
     "उसे कब बोलते हैं?",
     "When is it said?"
    ],
@@ -884,7 +884,7 @@
     "आपका नाम किसने रखा, और क्यों?",
     "Who gave you your name, and why?",
     "आपको अपना नाम कैसा लगता है?",
-    "Do you like your name?"
+    "How do you like your name?"
    ],
    [
     "जो बच्चा अभी पैदा नहीं हुआ, उसे क्या बताएँगे?",
@@ -907,8 +907,8 @@
    [
     "सबसे अच्छी सलाह जो आपको मिली?",
     "What was the best advice you were given?",
-    "आपने मानी?",
-    "Did you take it?"
+    "उस सलाह का आपने क्या किया?",
+    "What did you do with that advice?"
    ],
    [
     "आज की दुनिया में क्या अच्छा लगता है जो तब नहीं था?",
@@ -935,21 +935,21 @@
     "And if they quarrel?"
    ],
    [
-    "आप किस तरह याद किए जाना चाहेंगे?",
-    "How would you like to be remembered?",
-    "किस चीज़ को देखकर आपकी याद आए?",
-    "What should bring you to mind?"
+    "आपकी कौन-सी बात पर घर में सब मुस्कुराते हैं?",
+    "What is it about you that makes the family smile?",
+    "वह आदत आपको किससे मिली?",
+    "Whom did you get it from?"
    ],
    [
-    "कोई बात जो आपने कभी किसी को नहीं बताई और अब बताना चाहें?",
-    "Is there something you have never told and now would like to?",
+    "ऐसी कौन-सी बात है जो आज पहली बार बताना चाहेंगे?",
+    "What would you like to tell for the first time today?",
     "इसे अब तक क्यों रखा?",
     "Why did you keep it till now?"
    ],
    [
-    "जो आपको सुन रहा है, उससे कुछ पूछना चाहेंगे?",
-    "Would you like to ask something of whoever is listening?",
-    "क्या चाहेंगे कि वे जवाब दें?",
+    "जो आपको सुन रहा है, उससे आप क्या पूछना चाहेंगे?",
+    "What would you like to ask whoever is listening?",
+    "उनसे कैसा जवाब चाहेंगे?",
     "What answer do you hope for?"
    ],
    [
@@ -965,10 +965,10 @@
     "What would you do first that day?"
    ],
    [
-    "आख़िर में, बच्चों के लिए आपका आशीर्वाद?",
-    "Last of all, your blessing for the children?",
-    "और आज के लिए, बस इतना?",
-    "And for today, is that all?"
+    "बच्चों को आप कैसे आशीर्वाद {देते हैं|देती हैं}?",
+    "How do you bless the children?",
+    "यह आशीर्वाद आपको किसने दिया था?",
+    "Who gave that blessing to you?"
    ]
   ]
  }

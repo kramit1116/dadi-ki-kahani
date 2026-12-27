@@ -43,6 +43,15 @@ class QuestionsTest {
         assertEquals("house-2", q.next(emptyList(), 0, skipped = setOf("house-1"))!!.id)
     }
 
+    /** The design's own rule: nothing that yes or no can answer, and no goodbye. */
+    @Test fun noQuestionIsAnsweredByYesOrNoAndNoneIsAGoodbye() {
+        val closed = Regex("(And )?(Do|Does|Did|Is|Are|Was|Were|Has|Have|Will|Would|Could|Can)\\b.*")
+        for (x in q.all) for (en in listOf(x.en, x.nextEn)) assertFalse("${x.id}: $en", closed.matches(en))
+        for (x in q.all) for (s in listOf(x.en, x.nextEn, x.hi(true), x.nextHi(true))) {
+            assertFalse(s, listOf("Last of all", "remembered", "आख़िर में,", "याद किए जाना").any { it in s })
+        }
+    }
+
     @Test fun theVerbFollowsThePerson() {
         assertEquals("किस पेड़ पर चढ़ती थीं?", q["small-1"]!!.hi(true))
         assertEquals("किस पेड़ पर चढ़ते थे?", q["small-1"]!!.hi(null))
